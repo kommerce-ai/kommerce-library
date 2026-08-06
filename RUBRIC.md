@@ -111,17 +111,18 @@ unstable process is useful; building on one is not.
 
 ## Output
 
-Whatever the verdict, write it into `processes/<category>/<name>.md` with:
+Whatever the verdict, write it into `<job>/processes/<name>.md` with:
 
 - the verdict and the one-line reason
-- the category, and the one-line reason if it wasn't obvious
+- the job it belongs to, and the one-line reason if it wasn't obvious
 - the six signals and what you found for each
 - readiness, and what's missing if not ready
 - the self-contained pieces, if it's a process
 
-The six categories are listed in `README.md`. Classification and category are independent: the
-verdict says *what kind of thing it is*, the category says *which job it belongs to*. A process and
-a procedure can share a category; a process can contain procedures from another one.
+The six job folders are listed in `README.md`. Classification and job are independent: the verdict
+says *what kind of thing it is* and decides whether the file lands in `skills/` or `sops/`; the job
+says *which folder it lives under*. A process and a procedure can share a job; a process can contain
+procedures belonging to another one.
 
 State the verdict plainly and give the reason. If it's genuinely borderline, say so and say what
 would tip it — a borderline call that's flagged is fine; a confident wrong one is not.
