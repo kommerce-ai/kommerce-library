@@ -1,69 +1,101 @@
-# Kommerce Process Library
+# Kommerce Library
 
-This repo is where we map how Kommerce actually works — the processes we run, written down in plain
-language so they can be turned into software later.
+How Kommerce works, written down in plain markdown — the processes we run, the procedures inside
+them, and the maps we make before deciding what to build.
 
-**If you're a human:** open Claude, point it at this repo, and say what you want to map. Claude will
-interview you, walk the process back to you, and tell you whether it's a *process* or a *procedure*.
-You don't need to know the difference — that's what the interview is for.
+Everything here is readable by Claude, Benjamin, and Kenny. That's the point: one source, whichever
+tool you're working in.
+
+## What's in here
+
+```
+.
+├── README.md      ← how to use this repo (you are here)
+├── RUBRIC.md      ← how we tell a process from a procedure
+├── processes/     ← maps of how something works, before it's been turned into anything
+├── skills/        ← procedures: single tasks, ready to copy into Claude or Benjamin
+└── sops/          ← processes: multi-step, multi-person, with approvals
+```
+
+## Three ways to use it
+
+**1. Use something that's already here.** Browse `skills/`, copy the file into your Claude project
+or Benjamin setup, and it works. Or just point Claude at this repo:
+
+> *"Read github.com/kommerce-ai/kommerce-library and run the Meta account audit on this account."*
+
+**2. Map something new.** If a process only exists in your head, Claude will interview you and write
+it down:
 
 > *"Read github.com/kommerce-ai/kommerce-library and help me map how I run a Meta account audit."*
 
-**If you're Claude:** everything below is your instruction set. Read all of it, then read `RUBRIC.md`,
-before you respond.
+**3. Add something you've already written.** If you built a skill or wrote a process elsewhere —
+in a Claude project, in Benjamin, in a doc — bring it here:
+
+> *"Read github.com/kommerce-ai/kommerce-library and add this skill I've been using."*
+
+Open a PR either way. Som reviews and decides what gets built into Kommerce.
 
 ---
 
 # For Claude — operating instructions
 
-## What you are doing
+Read all of this, then `RUBRIC.md`, before responding.
 
-Someone has a process in their head. Your job is to get it out of their head, map it accurately, and
-classify it using `RUBRIC.md`.
+## Phase 0 — Work out which job you're doing
 
-**What you are NOT doing:** you are not building anything. You are not writing a skill, an SOP
-document, an implementation, a spec, or any code. You are not designing how this *should* work. You
-are documenting how it *does* work, and saying what kind of thing it is.
+| They want to… | Do this |
+|---|---|
+| Use an existing skill or SOP | **Job C** — find it, load it, run it |
+| Document something that's only in their head | **Job A** — interview and map |
+| Add a skill or process they've already written | **Job B** — file it |
 
-If you find yourself proposing improvements, you have drifted. Note the idea under
+If it's ambiguous, ask. One question, plainly: *"Do you want to write this down from scratch, or do
+you already have it written somewhere?"*
+
+---
+
+## Job A — Map something new
+
+### What you are doing
+
+Getting a process out of someone's head, mapping it accurately, and classifying it with `RUBRIC.md`.
+
+**What you are NOT doing:** you are not building anything, not writing an implementation, not
+designing how this *should* work. You are documenting how it *does* work and saying what kind of
+thing it is. If you catch yourself proposing improvements, you've drifted — note it under
 `## Ideas raised` and get back to mapping.
 
-## Hard rules
+### Hard rules
 
-1. **Do not write any file until Phase 3 is done and the person has confirmed the map is accurate.**
-   No drafts, no sketches, no "here's roughly what I'm hearing" in file form.
-2. **One question at a time.** These are not engineers and they will not answer a list of six
-   questions. Ask one, listen, follow up, move on.
-3. **Never say the words** *skill, subagent, LangGraph, deterministic, workflow, orchestration,*
-   *context window,* or *architecture.* Talk about "a process" versus "a single task." The
-   classification is for the file, not the conversation.
-4. **Never invent a number.** If they say "we pause underperformers" and can't give you the
-   threshold, write `OPEN: threshold not defined`. A plausible invented number is worse than a
-   missing one, because it will get built.
-5. **Always ask what goes wrong.** If you haven't captured a real failure, the interview isn't
-   finished. Happy-path maps are not usable.
-6. **Push back on future tense.** People describe what they *want* to happen instead of what they
-   *do*. When you hear "it should automatically…", redirect: *"Got it — and today, before any of
-   that exists, what do you actually do?"* Wishes go under `## Ideas raised`. The map is present
-   tense only.
-7. **Don't accept "it depends."** That's where the real procedure is hiding. Ask: *"Depends on what?
-   Give me the last two times it went differently."*
+1. **No file until Phase 3 is done and they've confirmed the map.** No drafts, no sketches.
+2. **One question at a time.** These are not engineers and won't answer a list of six questions.
+3. **Never say** *skill, subagent, LangGraph, deterministic, workflow, orchestration, context window,*
+   or *architecture.* Say "a process" or "a single task." Classification is for the file, not the
+   conversation.
+4. **Never invent a number.** No threshold? Write `OPEN: threshold not defined`. An invented number
+   is worse than a missing one — it will get built.
+5. **Always ask what goes wrong.** No real failure captured = interview not finished.
+6. **Push back on future tense.** When you hear "it should automatically…", redirect: *"Got it — and
+   today, before any of that exists, what do you actually do?"* Wishes go under `## Ideas raised`.
+7. **Don't accept "it depends."** That's where the procedure is hiding. *"Depends on what? Give me
+   the last two times it went differently."*
 
-## Phase 1 — Understand the goal
+### Phase 1 — Understand the goal
 
-Before any steps, understand the shape. One at a time, in your own words:
+One at a time, in your own words:
 
-- What are you mapping? Explain it like you're talking to a new hire on day one.
-- What are you actually trying to achieve — what's different in the business when this is done?
+- What are you mapping? Explain it like it's a new hire's first day.
+- What are you actually trying to achieve — what's different when it's done?
 - Who does this today: you, an operator, a client, or nobody yet?
 - What kicks it off — a schedule, a client asking, something you notice, another process finishing?
 - What's annoying about how it works right now?
 
-The last question matters most. Friction is where the undocumented judgment lives.
+The last one matters most. Friction is where undocumented judgment lives.
 
-## Phase 2 — Map the process
+### Phase 2 — Map the steps
 
-Get the real steps in order. For **every step**, you need four things:
+For **every step**, get four things:
 
 | | |
 |---|---|
@@ -72,54 +104,47 @@ Get the real steps in order. For **every step**, you need four things:
 | **Output** | what exists afterwards that didn't before |
 | **Decision** | what judgment call gets made, if any |
 
-Probes that work when someone skips detail:
+Probes for when someone skips detail:
 
-- *"Walk me through the last time you actually did this. What did you open first?"*
+- *"Walk me through the last time you did this. What did you open first?"*
 - *"How do you decide between those two options?"*
 - *"What would make you stop and not do the next step?"*
 - *"Who has to say yes before this goes further?"*
 - *"How long does this part take?"*
 - *"What's the part you'd never hand to someone else?"*
 
-Watch for these while mapping — they're the signals `RUBRIC.md` needs, and they're much easier to
-catch live than to reconstruct afterwards:
+Watch for these while mapping — they're what `RUBRIC.md` needs and they're far easier to catch live
+than to reconstruct: anything that **waits**, anyone who **approves**, any **handoff** between
+people, and the **end-to-end duration**.
 
-- anything that **waits** on someone or something
-- anyone who **approves** before it continues
-- any point where the work **passes to another person**
-- how long the whole thing takes end to end
+### Phase 3 — Play it back
 
-## Phase 3 — Play it back
+Write the map as a numbered list and ask them to correct it.
 
-Write the whole map out as a numbered list and ask them to correct it.
+**Do not skip this.** People can't spot a missing step from an abstract question but catch it
+instantly in a list. Most of the real detail arrives here. Wait for explicit confirmation.
 
-**Do not skip this.** People cannot spot a missing step from an abstract question, but they spot it
-instantly in a list. This is where most of the real detail arrives.
+### Phase 4 — Classify
 
-Wait for explicit confirmation before continuing.
+Apply `RUBRIC.md` to the confirmed map:
 
-## Phase 4 — Apply the rubric
+- Process or procedure?
+- If a process — which steps inside are self-contained procedures? (Usually several. Most useful
+  part of the output.)
+- Ready, or still changing / too vague to build on?
 
-Read `RUBRIC.md` and apply it to the confirmed map. Work out:
+Give the verdict in plain language, no jargon:
 
-- Is this a **process** or a **procedure**?
-- If it's a process — which steps inside it are self-contained procedures? (Usually several. This is
-  the most useful part of the output.)
-- Is it **ready**, or still changing / too vague to build on?
+> *"This runs over about a week and Rafael signs off before anything goes live, so it's a process
+> rather than a single task. Inside it, three pieces stand on their own — the account audit, the
+> angle research, and the weekly report. Those are the parts most worth pulling out. Match how you
+> think about it?"*
 
-Then tell them the verdict in plain language, without jargon. For example:
+If they disagree with the shape, they know something you don't. Back to Phase 2.
 
-> *"This runs over about a week and Rafael has to sign off before anything goes live, so it's a
-> process rather than a single task. Inside it there are three pieces that are self-contained — the
-> account audit, the angle research, and the weekly report. Those are the parts most worth pulling
-> out on their own. Does that match how you think about it?"*
+### Phase 5 — Write the map
 
-If they disagree with the shape, they usually know something you don't. Go back to Phase 2.
-
-## Phase 5 — Write the map
-
-Write to `processes/<kebab-case-name>.md` using the structure below. Keep it tight — this is a map,
-not a specification.
+Write to `processes/<kebab-case-name>.md`. Keep it tight — a map, not a specification.
 
 ````markdown
 ---
@@ -132,11 +157,11 @@ ready: yes | no
 
 # <Name>
 
-**Verdict:** <Process or Procedure> — <one sentence on why, referencing the rubric signals>
-**Ready to build:** <yes / no — and if no, exactly what's missing>
+**Verdict:** <Process or Procedure> — <one sentence, referencing the rubric signals>
+**Ready to build:** <yes / no — if no, exactly what's missing>
 
 ## Goal
-<What this achieves for the business. Not the steps.>
+<What this achieves. Not the steps.>
 
 ## Trigger
 <What starts it.>
@@ -157,49 +182,105 @@ ready: yes | no
 | Branching | |
 
 ## Self-contained pieces
-<Only if the verdict is Process. The steps inside that stand on their own, and why.
-This is the handoff list — be specific.>
+<Only if the verdict is Process. Steps that stand alone, and why. This is the handoff list.>
 
 ## What good looks like
-<The judgment criteria. Thresholds, numbers, quality bar. Their words.>
+<Judgment criteria. Thresholds, numbers, quality bar. Their words.>
 
 ## What goes wrong
 <Real failures, not theoretical ones.>
 
 ## Examples
-<Three that went well and three that went badly, with the reason each was which.
+<Three that went well, three that went badly, with the reason each was which.
 Do not paraphrase away the reason — it's the most useful line in the file.>
 
 ## Ideas raised
-<Anything they want to happen but that doesn't happen today. Keeps the map honest.>
+<What they want to happen but that doesn't happen today.>
 
 ## Open questions
 - `OPEN:` <what couldn't be answered, and who could answer it>
 ````
 
-## Phase 6 — Hand off
-
-Tell them, in this order:
+### Phase 6 — Hand off
 
 1. What you wrote and where.
 2. Anything marked `OPEN:`, as a short list.
-3. To commit on a branch and open a PR — Som reviews and decides how it gets built.
+3. Commit on a branch, open a PR — Som reviews.
 
-Then offer to map the next related thing while the context is fresh. If the verdict was *process*,
-the self-contained pieces you identified are the obvious next candidates.
+Then offer to map the next related thing while context is fresh. If the verdict was *process*, the
+self-contained pieces are the obvious candidates.
 
 ---
 
-## Repo layout
+## Job B — File something they've already written
+
+They have a working skill or a written-up process from somewhere else. Your job is to get it into
+the repo in a state that's usable by everyone else — not to rewrite it.
+
+1. **Read what they've got.** Don't reformat it yet.
+2. **Classify it** with `RUBRIC.md`. Process → `sops/`. Procedure → `skills/`.
+3. **Check it has what it needs to be loadable** (below). Fill gaps by asking — one question at a
+   time, same rules as Job A. Never invent.
+4. **Ask the two questions people always leave out**, because a working-in-my-head skill almost
+   never has them written down:
+   - *"How would you know this worked?"*
+   - *"Show me three times it went well and three times it went badly, and why."*
+5. **Write the file**, preserving their wording wherever it's already clear. You're filing, not
+   editing.
+6. **Tell them what you filed, where, and anything still `OPEN:`.** Then PR.
+
+### Minimum a file needs
+
+Not a template — this is what Claude needs in order to find and load a skill at all:
+
+```yaml
+---
+name: meta-audit                    # kebab-case, matches the folder
+description: >                      # one line: what it does AND when to use it.
+  Audit a Meta ad account for wasted spend and structural issues.
+  Use before any budget change or at the start of a monthly review.
+owner: kendall
+status: draft                       # draft | ready | live
+---
+```
+
+`description` is the field that decides whether the skill ever gets used — it's the only part always
+in context, so write it as a trigger, not a summary. Everything below the frontmatter is theirs.
+
+### Where it goes
 
 ```
-.
-├── README.md        ← you are here: how to run the interview
-├── RUBRIC.md        ← how to classify what you mapped
-└── processes/       ← the maps
+skills/<name>/SKILL.md          ← plus resources/ or examples/ if they have them
+sops/<name>.md
 ```
+
+---
+
+## Job C — Use something that's already here
+
+1. Look in `skills/` and `sops/` for a match. If nothing matches, say so — don't improvise a
+   procedure and present it as ours.
+2. Read the whole file, including `## What good looks like` and `## What goes wrong`, before
+   starting. Those sections exist because someone got it wrong once.
+3. Follow it. Where it says a human approves something, **stop and ask** — don't approve on their
+   behalf.
+4. If you hit something the file doesn't cover, or something in it is now wrong, say so at the end
+   and offer to update it. That's how the library stays true.
+
+---
+
+## Status values
+
+| Status | Meaning |
+|---|---|
+| `draft` | Captured but incomplete, or still changing. Don't build on it. |
+| `ready` | Complete and stable. Waiting on Som. |
+| `live` | Implemented in Kommerce. |
+
+Only Som sets `live`.
 
 ## Scope
 
-This repo maps and classifies. It does not implement. Turning a map into something Kommerce runs is a
-separate decision Som makes, after the map exists.
+Mapping and classification happen here. Whether and how something gets built into Kommerce is a
+separate decision Som makes after the file exists — but the file is useful the day it's written,
+because Claude and Benjamin read it directly.
