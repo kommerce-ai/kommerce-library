@@ -17,10 +17,43 @@ tool you're working in.
 └── sops/          ← processes: multi-step, multi-person, with approvals
 ```
 
+Each of those three splits the same way — by the job it belongs to:
+
+```
+skills/
+├── meta-audit/
+├── angle-competitor-research/
+├── creative-generation/
+├── media-buying/
+├── reporting/
+└── other/
+```
+
+Nothing sits loose at the top of `skills/`, `sops/`, or `processes/`. Every file lives in a
+category.
+
+## The categories
+
+Five jobs, plus a home for everything that isn't one of them.
+
+| Folder | The job | Typical contents |
+|---|---|---|
+| `meta-audit/` | Meta Audit | Account audits, structural checks, wasted-spend reviews |
+| `angle-competitor-research/` | Angle & Competitor Research | Angle mining, competitor teardowns, market and offer research |
+| `creative-generation/` | Creative Generation | Briefs, scripts, hooks, static and video production |
+| `media-buying/` | Media Buying | Launches, scaling, budget changes, kill rules, optimisation |
+| `reporting/` | Daily & Weekly Reporting | Recurring client and internal reporting, dashboards, alerts |
+| `other/` | Other | Agency ops, onboarding, hiring, finance — anything not a delivery job |
+
+**Picking one:** go by the job it serves, not the tool it touches. A competitor teardown that happens
+to read Meta Ad Library is `angle-competitor-research/`, not `meta-audit/`. If two genuinely fit,
+pick the one whose outcome the work exists for and say so in the file. If nothing fits, it's
+`other/` — don't invent a seventh category.
+
 ## Three ways to use it
 
-**1. Use something that's already here.** Browse `skills/`, copy the file into your Claude project
-or Benjamin setup, and it works. Or just point Claude at this repo:
+**1. Use something that's already here.** Open `skills/`, pick the job you're doing, and copy the
+file into your Claude project or Benjamin setup. It works as-is. Or just point Claude at this repo:
 
 > *"Read github.com/kommerce-ai/kommerce-library and run the Meta account audit on this account."*
 
@@ -129,9 +162,14 @@ instantly in a list. Most of the real detail arrives here. Wait for explicit con
 Apply `RUBRIC.md` to the confirmed map:
 
 - Process or procedure?
+- Which of the six categories is it? Use the job it serves, not the tool it touches.
 - If a process — which steps inside are self-contained procedures? (Usually several. Most useful
   part of the output.)
 - Ready, or still changing / too vague to build on?
+
+A process and the procedures inside it usually share a category, but not always — a media buying
+process can contain a reporting procedure. File each piece where its own job says, not where its
+parent lives.
 
 Give the verdict in plain language, no jargon:
 
@@ -144,11 +182,12 @@ If they disagree with the shape, they know something you don't. Back to Phase 2.
 
 ### Phase 5 — Write the map
 
-Write to `processes/<kebab-case-name>.md`. Keep it tight — a map, not a specification.
+Write to `processes/<category>/<kebab-case-name>.md`. Keep it tight — a map, not a specification.
 
 ````markdown
 ---
 name: <kebab-case-name>
+category: <meta-audit | angle-competitor-research | creative-generation | media-buying | reporting | other>
 mapped_with: <person's name>
 date: <YYYY-MM-DD>
 verdict: process | procedure
@@ -218,7 +257,9 @@ They have a working skill or a written-up process from somewhere else. Your job 
 the repo in a state that's usable by everyone else — not to rewrite it.
 
 1. **Read what they've got.** Don't reformat it yet.
-2. **Classify it** with `RUBRIC.md`. Process → `sops/`. Procedure → `skills/`.
+2. **Classify it** with `RUBRIC.md`. Process → `sops/`. Procedure → `skills/`. Then pick its
+   category from the six — that's the subfolder it goes in. If you can't tell from what they've
+   given you, ask which of the six jobs it's for; don't guess and don't default to `other/`.
 3. **Check it has what it needs to be loadable** (below). Fill gaps by asking — one question at a
    time, same rules as Job A. Never invent.
 4. **Ask the two questions people always leave out**, because a working-in-my-head skill almost
@@ -235,7 +276,8 @@ Not a template — this is what Claude needs in order to find and load a skill a
 
 ```yaml
 ---
-name: meta-audit                    # kebab-case, matches the folder
+name: account-audit                 # kebab-case, matches the folder
+category: meta-audit                # one of the six — must match the folder it's in
 description: >                      # one line: what it does AND when to use it.
   Audit a Meta ad account for wasted spend and structural issues.
   Use before any budget change or at the start of a monthly review.
@@ -247,19 +289,32 @@ status: draft                       # draft | ready | live
 `description` is the field that decides whether the skill ever gets used — it's the only part always
 in context, so write it as a trigger, not a summary. Everything below the frontmatter is theirs.
 
+`category` must match the folder the file sits in. If they disagree, the folder is wrong or the
+frontmatter is — fix it, don't leave both.
+
 ### Where it goes
 
 ```
-skills/<name>/SKILL.md          ← plus resources/ or examples/ if they have them
-sops/<name>.md
+skills/<category>/<name>/SKILL.md    ← plus resources/ or examples/ if they have them
+sops/<category>/<name>.md
+processes/<category>/<name>.md
+```
+
+For example:
+
+```
+skills/meta-audit/account-audit/SKILL.md
+sops/media-buying/new-client-launch.md
 ```
 
 ---
 
 ## Job C — Use something that's already here
 
-1. Look in `skills/` and `sops/` for a match. If nothing matches, say so — don't improvise a
-   procedure and present it as ours.
+1. Work out which of the six categories the request falls under, then look in that subfolder of
+   `skills/` and `sops/` first. Check the other five before giving up — things get filed under the
+   job they serve, which isn't always the one the request names. If nothing matches anywhere, say
+   so — don't improvise a procedure and present it as ours.
 2. Read the whole file, including `## What good looks like` and `## What goes wrong`, before
    starting. Those sections exist because someone got it wrong once.
 3. Follow it. Where it says a human approves something, **stop and ask** — don't approve on their
