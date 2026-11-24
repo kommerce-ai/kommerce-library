@@ -1,0 +1,54 @@
+# Creative modes
+
+Every test runs in exactly one mode. Format is held constant inside a test; if Kendall picks two
+modes, make two tests with the same question.
+
+| Mode | Kommerce `format` | `brief_kind` | Who makes it | Lead time |
+|---|---|---|---|---|
+| Statics | `image` | `static_design` (designer) or `ai_image` (only product-only scenes the brand allows) | Designer / Kommerce generator | Fastest |
+| Video | `video` | `video_edit` (re-cut or edit existing footage) or `ai_video` (only if the brand allows it) | Editor | Medium |
+| Trybe creators | `video` | `creator_script` | Creators sourced through Trybe | Slowest: casting, shipping, filming |
+| Motion | `video` | `video_edit` (animated by a designer or editor from stills and product cutouts) | Motion designer | Medium |
+
+## Choosing a mode (for the strategy check)
+
+Recommend from evidence, in this order:
+1. **The format the evidence ran in.** If the winning ad was a static, test the angle as statics
+   first. Check the `format` on `pattern_ad_list`, and flag it when an ad's name and its logged
+   format disagree.
+2. **Brand rules.** If the brand bans AI people (check `rules.imageAvoid` / `videoAvoid`),
+   rule out `ai_image` / `ai_video` with people, and favour real photos, real footage or creators.
+3. **Timeline.** Count days to launch. Under about 5 days → Statics, or Motion/Video from
+   existing assets. Trybe creators need casting, product shipping and filming, so only offer it
+   when there's time, and say how much time it needs.
+4. **Budget.** Video and creators cost more to make, so they're worth it when the test can fund
+   a real read (`test_idea_list`), or when the creative will be reused after the test.
+
+State the reason in the recommendation line, for example: "Statics (recommended): the winner,
+New UGC Reset V.1, is logged as an image (PAT); 2 days to launch."
+
+## Layout
+The creative briefs table and the detail blocks for Video, Trybe creators and Motion are fixed in
+`brief-template.md` §6. This file only says what goes in them.
+
+## Content rules per mode
+
+**Statics.** "Format" names the static format (see `copywriting.md` §4). "Headline" is the pick
+from the copy brief. "Shows" is the composition: the photo, the product's role, where the offer
+sits. Matched pairs (A1/B1) share one image and differ only in the variable's words. Sizes: 4:5
+and 1:1, plus 9:16 if Stories or Reels placements are on.
+
+**Video.** When re-cutting a proven ad, keep its body untouched and change only the variable
+(usually the hook or the end card). Never write VO for footage you haven't seen; write
+"[original VO]". The three hooks each pull a different lever, unless the lever is the variable.
+
+**Trybe creators.** A direction brief, not a word-for-word script. The profile matches the
+Kommerce persona. Talking points are customer phrases she says her own way. "Must say" holds the
+approved claims verbatim; "Never say" holds the brand's banned words. For matched pairs, each
+creator films both leads in one session, so the creator is held constant. If a Trybe connector
+is connected, load its tools with the tool search, show Kendall the brief, and post it only on
+his OK.
+
+**Motion.** Built from real stills, product cutouts and type. The hook frame reads with sound
+off within 1 second, with 5 words or fewer per frame and one movement idea per frame. Describe the
+motion an editor would build, never model-prompt language.
