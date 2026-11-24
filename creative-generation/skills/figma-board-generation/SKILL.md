@@ -6,7 +6,7 @@ description: >
   Figma MCP and the Kommerce MCP together: real images, logo, brand book, components, Meta ad
   library, asset library, and one test with Kommerce-generated backplates placed in finished ads.
   Use when a new brand is onboarded in Kommerce and needs its creative board, or when someone asks
-  to "make a Figma board like Bruised/Omi for <brand>".
+  to "make a Figma board like Bruised/Omi for [brand]".
 owner: som
 status: draft
 version: 1
