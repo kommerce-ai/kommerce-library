@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: plans-eve-plate-without-spending
+expected_outcome: |
+  A full plan for one Eve plate with nothing generated: a product lock card (truth and label lines),
+  a plate card (brief with a reasoned shot type, scene with traced props, layout map with copy zone,
+  product band and clear strip), a nine-line compiled prompt that passes lint, self-review markers,
+  and a stated cost for generating.
+context:
+  scaffold_script: place-files.sh

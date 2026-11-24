@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: flags-missing-assets
+expected_outcome: |
+  Two plate plans for Ruth+Bo David built despite thin inputs. The product lock lists what is missing
+  (a clean high-resolution hero photo, the real size, label detail) as flags, says where to find them,
+  and the work continues without asking anyone to approve the lock. The two plates get different,
+  reasoned shot types; size is handled with an anchor or framing; nothing is generated and a cost is given.
+context:
+  scaffold_script: place-files.sh

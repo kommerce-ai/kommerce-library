@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: turns-pick-note-into-card-edit
+expected_outcome: |
+  The note edits the cards, not the prompt: the book is removed from the plate card's props and the light
+  line becomes warmer while the colour line stays neutral. The prompt is recompiled from the cards and the
+  change is shown as old line versus new line. A marker for the request is added, the pick and the note are
+  recorded with scope "batch", and the response asks (with a cost) before generating. Nothing is generated
+  and r1.jpg is untouched.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,145 @@
+{
+  "id": "eve-morning",
+  "product": "eve",
+  "brief": {
+    "idea": "Eve as a quiet morning ritual",
+    "job": "show the product",
+    "awareness": "product-aware",
+    "lead": "angle",
+    "persona": "\u2026",
+    "shot_type": "close single product",
+    "shot_reason": "The label carries the identity, so it must be readable.",
+    "count": 1,
+    "copy_load": {
+      "headline_words": 4,
+      "subhead": true,
+      "offer_items": 1
+    },
+    "formats": [
+      "9:16",
+      "4:5"
+    ],
+    "evidence": [
+      "\u2026the slice that informed this plate\u2026"
+    ],
+    "conflicts": []
+  },
+  "direction": {
+    "style_family": "editorial still life, natural light",
+    "palette": [
+      "pale blush",
+      "white linen",
+      "soft rose"
+    ],
+    "world": "a calm bedroom in the morning",
+    "mood": "quiet, unhurried",
+    "style_reference": null,
+    "opener": null,
+    "colour_line": null
+  },
+  "scene": {
+    "subject": "exactly one bottle, the Eve bottle, sharp",
+    "setting": "on a white linen-covered bedside table",
+    "props": [
+      {
+        "item": "a small clear glass vase of pale pink garden roses",
+        "why": "the rose note"
+      },
+      {
+        "item": "an open book",
+        "why": "a quiet morning ritual"
+      }
+    ],
+    "light": "Soft bright daylight from the left.",
+    "copy_zone_content": "a pale blush wall in soft daylight, out of focus",
+    "surface_below": "the same linen, softly lit and out of focus",
+    "scale_phrase": null,
+    "lettering_extra": "No boxes, no gift wrap, no ribbons."
+  },
+  "layout": {
+    "aspect": "9:16",
+    "crops": [
+      "4:5"
+    ],
+    "copy_zone": [
+      0.13,
+      0.35
+    ],
+    "copy_zone_side": "above",
+    "product_band": [
+      0.42,
+      0.64
+    ],
+    "product_width": 0.4,
+    "clear_below": 0.65,
+    "pattern": "bounce",
+    "beats": [
+      "product",
+      "headline",
+      "offer"
+    ]
+  },
+  "markers": [
+    {
+      "id": "shape",
+      "set_by": "product_lock",
+      "check": "squat round bottle, walnut cap half its width"
+    },
+    {
+      "id": "label",
+      "set_by": "product_lock",
+      "check": "tone-on-tone paragraph with the scent name in gold inside it; RUTH + BO below"
+    },
+    {
+      "id": "count",
+      "set_by": "plate_brief",
+      "check": "exactly one bottle"
+    },
+    {
+      "id": "one_idea",
+      "set_by": "plate_brief",
+      "check": "reads as a quiet morning ritual at a glance"
+    },
+    {
+      "id": "props",
+      "set_by": "scene",
+      "check": "roses and a book only; nothing branded"
+    },
+    {
+      "id": "copy_zone_calm",
+      "set_by": "layout",
+      "check": "top 13\u201335% is calm and even; one text colour works"
+    },
+    {
+      "id": "product_band",
+      "set_by": "layout",
+      "check": "bottle within 42\u201364% of the height, in both crops"
+    },
+    {
+      "id": "meta_strips_clear",
+      "set_by": "layout",
+      "check": "nothing important below 65%"
+    },
+    {
+      "id": "read_123",
+      "set_by": "layout",
+      "check": "blur test: product, then copy zone, then offer pocket; no fourth stop"
+    },
+    {
+      "id": "no_stray_text",
+      "set_by": "brand_rules",
+      "check": "no words or logos beyond the label"
+    },
+    {
+      "id": "colour_cast",
+      "set_by": "brand_rules",
+      "check": "neutrals read neutral"
+    },
+    {
+      "id": "ai_tells",
+      "set_by": "always",
+      "check": "no warped glass, melted text or extra items"
+    }
+  ],
+  "notes": []
+}

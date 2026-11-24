@@ -1,0 +1,61 @@
+{
+  "slug": "eve",
+  "name": "Ruth+Bo Eve",
+  "noun": "bottle",
+  "sources": [
+    {
+      "kind": "kommerce",
+      "ref": "product id \u2026"
+    },
+    {
+      "kind": "store",
+      "ref": "https://ruthandbo.com/products/eve"
+    }
+  ],
+  "references": [
+    {
+      "image": "refs/eve-studio.jpg",
+      "label": "the Ruth+Bo Eve bottle, the product reference, with a dusty rose label"
+    }
+  ],
+  "truth": "A short, squat round bottle of thick clear glass, slightly taller than it is wide, with a heavy clear glass base and a short walnut wood cap about half the bottle\u2019s width. The label band wraps the middle.",
+  "label_lines": [
+    "Its upper half is a full paragraph of small, subtle, tone-on-tone printed text, with only the scent name printed in gold inside that paragraph.",
+    "Below the paragraph, RUTH + BO in large dark letters.",
+    "The scent name is one gold word set inside the paragraph text."
+  ],
+  "keep": [
+    "same shape",
+    "walnut cap",
+    "dusty rose label",
+    "liquid colour"
+  ],
+  "colour": {
+    "name": "dusty rose",
+    "rgb": null,
+    "sampled_from": "refs/eve-studio.jpg"
+  },
+  "size": {
+    "real_mm": null,
+    "anchor": "a hand",
+    "anchor_mm": 85,
+    "scale_phrase": null
+  },
+  "works": [
+    "walnut wood cap",
+    "thick clear glass"
+  ],
+  "backfires": [
+    {
+      "wrote": "a dusty rose label",
+      "got": "the label read just \"Eve\"",
+      "write_instead": "the label, line by line"
+    }
+  ],
+  "missing": [
+    "real size"
+  ],
+  "flags": [
+    "Real size missing: size is checked against a hand instead."
+  ]
+}
