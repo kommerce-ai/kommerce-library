@@ -27,7 +27,7 @@ One per product, shared by every plate that shows it.
     { "kind": "store", "ref": "https://ruthandbo.com/products/eve" }
   ],
   "references": [
-    { "image": "refs/eve-studio.jpg", "label": "the Ruth+Bo Eve bottle, the product reference, with a dusty rose label" }
+    { "image": "refs/eve-studio.jpg", "url": "https://…/eve-studio.jpg", "label": "the Ruth+Bo Eve bottle, the product reference, with a dusty rose label" }
   ],
   "truth": "A short, squat round bottle of thick clear glass, slightly taller than it is wide, with a heavy clear glass base and a short walnut wood cap about half the bottle’s width. The label band wraps the middle.",
   "label_lines": [
@@ -53,6 +53,7 @@ One per product, shared by every plate that shows it.
 ```
 
 - `noun` is what the prompt calls the product ("bottle", "pendant", "bar").
+- `url` is where Kommerce fetches the reference: the Kommerce product image, the store's CDN link, or a creative's URL. `image` is the local copy used for review. A reference with no `url` can't be sent to Kommerce.
 - `references[0]` is always the hero reference. Add a second only when it brings something the first lacks, such as an angle; each extra reference can leak features.
 - `label_lines` are joined into the product truth line. Leave the list empty for products with no printing.
 - `keep` feeds the Match line: "copy the bottle exactly from Image 1: same shape, walnut cap, …".
@@ -134,7 +135,7 @@ One per plate idea.
 }
 ```
 
-- **`style_reference`:** when used, it's `{ "image": "refs/style-1.jpg", "take": "light, colour and texture" }`. It becomes the last image in the prompt.
+- **`style_reference`:** when used, it's `{ "image": "refs/style-1.jpg", "url": "https://…", "take": "light, colour and texture" }`. It becomes the last image in the prompt.
 - **`opener` and `colour_line`:** leave them null to use the defaults (see `prompt-and-lint.md`).
 - **`copy_zone_side`:** one of `above`, `below`, `left` or `right`. It names the copy-zone line ("Above the bottle: …").
 - **`copy_zone` and `product_band`:** fractions of the frame height for a vertical frame.
@@ -149,7 +150,8 @@ One per plate idea.
 ```json
 {
   "plate": "eve-morning/r1",
-  "route": "gemini-3-pro-image-preview @2K",
+  "route": "kommerce · fal-ai/nano-banana-pro/edit @4K",
+  "creative_id": "…",
   "markers": [
     { "id": "label", "set_by": "product_lock", "result": "pass", "evidence": "gold ‘Eve’ sits inside the paragraph; RUTH + BO below" },
     { "id": "copy_zone_calm", "set_by": "layout", "result": "pass", "evidence": "measure: luma stdev 6.1, edge 2.4; dark text passes on 99%" },

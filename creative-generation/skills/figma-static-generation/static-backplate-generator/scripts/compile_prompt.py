@@ -7,8 +7,10 @@ rebuilds the prompt from the cards, so every later run inherits the change.
 Usage:
   compile_prompt.py plate.json product_lock.json [--out prompt.txt] [--previous old_prompt.txt]
 
-Writes prompt.txt (default: next to plate.json) and refs.json (the ordered reference
-images, resolved to absolute paths). With --previous, prints a line diff against the
+Writes prompt.txt (default: next to plate.json), refs.json (the ordered reference
+images, resolved to absolute paths) and kommerce.json (the arguments for Kommerce's
+creative_generate in direct mode: the prompt and the references' hosted URLs in the same
+order, so "Image 1" in the prompt is reference_urls[0]). With --previous, prints a line diff against the
 older prompt so the change can be shown before anything is generated.
 """
 import argparse
@@ -70,6 +72,7 @@ def compile_prompt(plate, lock, root):
     layout = plate.get("layout", {})
     noun = lock.get("noun", "product")
     lines, refs, problems = [], [], []
+    urls = []
 
     # 1 Opener
     lines.append(direction.get("opener") or DEFAULT_OPENER)
@@ -80,10 +83,12 @@ def compile_prompt(plate, lock, root):
         problems.append("product_lock has no references: the prompt will run text-only.")
     for ref in product_refs:
         refs.append(resolve(ref.get("image"), root))
+        urls.append(ref.get("url"))
         lines.append(f"Image {len(refs)}: {ref.get('label', 'the product reference').rstrip('.')}.")
     style = direction.get("style_reference")
     if style and style.get("image"):
         refs.append(resolve(style["image"], root))
+        urls.append(style.get("url"))
         lines.append(f"Image {len(refs)}: " + STYLE_LABEL.format(take=style.get("take", "light, colour and texture")))
 
     # 3 Product truth
@@ -153,7 +158,11 @@ def compile_prompt(plate, lock, root):
         frame += f" Scale: {sentence(scale)}"
     lines.append(frame)
 
-    return "\n".join(lines) + "\n", refs, problems
+    for i, u in enumerate(urls, 1):
+        if not u:
+            problems.append(f"Image {i} has no url: Kommerce can't see it. Add its hosted url to the card "
+                            "(Kommerce product image, store CDN or the creative's url).")
+    return "\n".join(lines) + "\n", refs, urls, problems
 
 
 def main():
@@ -169,7 +178,7 @@ def main():
     if plate.get("product") and lock.get("slug") and plate["product"] != lock["slug"]:
         print(f"warning: plate.product={plate['product']} but lock.slug={lock['slug']}", file=sys.stderr)
     root = os.path.abspath(os.path.expanduser(args.root)) if args.root else run_root(args.plate)
-    prompt, refs, problems = compile_prompt(plate, lock, root)
+    prompt, refs, urls, problems = compile_prompt(plate, lock, root)
 
     out = args.out or os.path.join(os.path.dirname(os.path.abspath(args.plate)), "prompt.txt")
     previous_text = None
@@ -182,8 +191,24 @@ def main():
     with open(refs_path, "w", encoding="utf-8") as f:
         json.dump(refs, f, indent=2)
 
+    layout = plate.get("layout", {}) or {}
+    has_label = bool(lock.get("label_lines"))
+    call = {
+        "mode": "direct",
+        "model": "fal-ai/nano-banana-pro/edit",
+        "resolution": "4K" if has_label else "2K",
+        "aspect_ratio": layout.get("aspect") or (plate.get("brief", {}).get("formats") or ["4:5"])[0],
+        "count": 1,
+        "prompt": prompt.strip(),
+        "reference_urls": [u for u in urls if u],
+    }
+    kommerce_path = os.path.join(os.path.dirname(out), "kommerce.json")
+    with open(kommerce_path, "w", encoding="utf-8") as f:
+        json.dump(call, f, indent=2)
+
     missing = [r for r in refs if r and not os.path.exists(r)]
-    print(f"wrote {out} ({len(prompt.split())} words) and {refs_path} ({len(refs)} images)")
+    print(f"wrote {out} ({len(prompt.split())} words), {refs_path} ({len(refs)} images) "
+          f"and {kommerce_path} ({len(call['reference_urls'])} urls, {call['resolution']} {call['aspect_ratio']})")
     for p in problems:
         print("problem: " + p)
     for m in missing:

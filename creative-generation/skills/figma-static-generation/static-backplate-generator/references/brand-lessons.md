@@ -41,7 +41,7 @@ What we learned the hard way on three brands. Read the matching section when you
 - A "tan canvas work jacket" gets a Carhartt patch; use a navy quilted vest.
 - Keep steering wheels out of frame.
 
-**Route:** fal first. Gemini 3 Pro Image is the approved fallback.
+**Route:** Kommerce, Nano Banana Pro (the default). Seedream is the fallback if it's rate-limited. (These lessons were learned on fal and Gemini directly; Nano Banana Pro is the same model Kommerce calls.)
 
 ## YES Cacao: food with a true colour (colour)
 

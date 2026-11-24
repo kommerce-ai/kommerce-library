@@ -18,16 +18,17 @@ The blueprint this skill implements is in FigJam, file `Z36HfoY4wqyu7pzIX7c8a1`,
 
 ## Ground rules, and why
 
-- **Say the cost before spending.**
-  - Generation uses the app's own keys in `backend/.env`: fal first, then Gemini if fal is locked.
-  - Never use Figma AI credits or any connector's paid credits. Those are the user's personal credits.
-  - Give the route, the count and the rough cost, for example "4 plates on Gemini, about $0.54", and get a yes. One yes can cover the batch you named.
+- **Generate through Kommerce, and say the cost before spending.**
+  - Every image is made with Kommerce's `creative_generate` in `direct` mode, charged to the brand's Kommerce wallet. No API keys, no other image service.
+  - Never use Figma AI credits.
+  - Call without `confirm` first: that returns the quote and spends nothing. Show the model, resolution, image count and dollars, for example "4 plates on Nano Banana Pro at 4K, $1.20", and get a yes. One yes can cover the batch you named.
+  - Say in the same ask that each image also lands in the brand's Kommerce library, in review.
 - **Test one plate before the batch.** A wrong product lock or framing shows up on the first plate; finding it on the twelfth is wasted money. Make two or three variants per plate, not more.
 - **Never edit, composite or retouch a generated image.** Shrinking, pasting and face-swapping in post left visible artifacts the user caught. Fix a plate by changing a card and generating fresh.
 - **Never regenerate on your own.** The self-review suggests a fix and asks. The person at the pick decides what gets redone.
 - **Keep every generation.** Rejects go into a "not used" group, each with the reason. Rejects are evidence for the next run.
-- **Publish nothing.** No uploads to Meta or the Kommerce library unless the user asks in this conversation.
-- **Treat reads as reads.** Kommerce and Meta data are read-only here. Write only to the run folder and the Figma file the user names.
+- **Publish nothing.** No ads to Meta, no approvals in Kommerce (`creative_review` decisions), no copy, unless the user asks in this conversation. Generated plates stay in review in the Kommerce library.
+- **Treat reads as reads.** Apart from generating, Kommerce and Meta data are read-only here. Write only to the run folder, the generations, and the Figma file the user names.
 
 ## The run folder
 
@@ -41,9 +42,11 @@ Keep each run on disk so the cards, prompts and verdicts survive. Scratchpads ge
   plates/<plate-id>/
     plate.json              brief, direction, scene, layout, markers, notes
     prompt.txt              compiled, never hand-edited
-    refs.json               ordered reference images for the prompt
+    refs.json               ordered reference images for the prompt (local copies)
+    kommerce.json           the creative_generate call: prompt + reference urls, same order
     lint.json
     r1.jpg  r1.meta.json  r1.review.json  r1_4x5.jpg
+                            r1.meta.json holds the Kommerce creative id, operation id, model and price
   notes.jsonl               every note made at the pick
 <brand>/learning.json       the brand's learning store, kept across runs
 ```
@@ -78,7 +81,7 @@ The lock is the one thing every plate shares. Get it wrong and every plate is wr
    - The store's product images. For Shopify, `https://<store>/products/<handle>.json` lists them.
    - Client photos.
 
-   Save the images to `refs/`.
+   Save the images to `refs/`, and keep each one's hosted URL in the card's `url`. Kommerce reads the reference by URL, not from disk. A photo that exists only on disk (a client file) can't be a reference until it's hosted somewhere Kommerce can fetch; flag it.
 2. **Present or missing.** Check each thing a plate needs:
    - a clean hero photo
    - a true colour source
@@ -93,7 +96,7 @@ The lock is the one thing every plate shares. Get it wrong and every plate is wr
    - no baked-in text
    - the angle the ads need
 
-   If none is clean, ask to edit the real photo: relight it, remove a caption, extend the frame. Never generate the product from scratch. On Ruth+Bo, generated bottles came out too tall, and an edit of the store photo kept them true. Lighting in the reference must be neutral studio light, because it leaks into every shot. Mood belongs in the scene.
+   If none is clean, ask to edit the real photo: relight it, remove a caption, extend the frame. In Kommerce that's `creative_generate` mode `edit` with `image_url` (the photo) and a `note` saying what to do; it's quoted and confirmed like any generation. Never generate the product from scratch. On Ruth+Bo, generated bottles came out too tall, and an edit of the store photo kept them true. Lighting in the reference must be neutral studio light, because it leaks into every shot. Mood belongs in the scene.
 4. **Write the truth card:**
    - The shape, in plain physical words.
    - The real size, plus an anchor: a common object of similar shape. Round: a US quarter. Flat: a bank card. Bottle or jar: a hand. Worn: the body.
@@ -149,25 +152,36 @@ The compiler writes the nine lines (opener, reference labels, product truth, sce
   - part names that get drawn literally
 - **Treat warnings as judgement calls.** Mention any you keep.
 
-## Stage 6 · Generate
+## Stage 6 · Generate (Kommerce)
 
-State the route, the count and the cost, and get a yes. Then run one plate:
+The compiler wrote `<plate>/kommerce.json`: `mode: "direct"`, the prompt, `reference_urls` in prompt order, the aspect ratio, model and resolution. Pass it to `creative_generate` as it is, plus:
+- `brand_id` from `brand_list`;
+- `count`: 1 for the test plate, 2 or 3 per plate for the batch;
+- `request_id`: `<run>-<plate>-r<N>`, so a retry never charges twice.
 
-```bash
-node scripts/generate_plate.mjs --prompt <plate>/prompt.txt --refs <plate>/refs.json --out <plate>/r1.jpg --aspect 9:16 --size 2K --route auto
-```
+Use only `reference_urls`, never `reference_product_ids` alongside them: the URLs keep the order the prompt's "Image 1, Image 2" labels expect. If a reference has no URL, the compiler says so; fix the card first.
 
-- `--route auto` tries fal (nano-banana-pro/edit, about $0.15) and falls back to Gemini (3 Pro Image, about $0.13 at 2K) when fal is locked.
-- `--dry-run` prints the route and cost without calling anything.
-- The script never prints keys and writes `r1.meta.json`.
+1. **Quote.** Call without `confirm`. Report the price, the image count and any prompt-lint findings Kommerce returns alongside your own lint.
+2. **Ask.** Get a yes for that price.
+3. **Run.** Call again with `confirm: true`. Wait with `operation_get` (a 4K render takes about two minutes). `operation_cancel` stops renders not yet sent to the model.
+4. **Bring it home.** `creative_get` for each new creative's URL. Download it into the plate folder as `rN.jpg` (Kommerce images can be WebP: convert to JPEG so `measure_plate.py` and Figma can read them). Write `rN.meta.json` with the creative id, operation id, model, resolution and price.
 
-When the first plate passes self-review, run the rest of the batch the user approved.
+Models and prices (per image, from Kommerce's creation guide):
+- `fal-ai/nano-banana-pro/edit` (default): best product identity. $0.15 at 1K or 2K, $0.30 at 4K. Label text degrades below 4K, so the compiler picks 4K when the product has label lines, 2K otherwise.
+- `openai/gpt-image-2/edit`: when printed label text must read exactly. Max 2K, $0.15.
+- `fal-ai/bytedance/seedream/v5/lite/edit`: cheap fallback when the default is rate-limited. Max 2K, $0.15.
+
+The quote is the number to report: it's the real price.
+
+Test one plate first. When it passes self-review, run the rest of the batch the user approved.
+
+Don't use Kommerce's `edit` mode or `creative_comment` to fix a generated plate: that patches the image and breaks "fix the card, generate fresh". Kommerce's own QA (`creative_review` with no decision, or with `regions` for magnified label crops) is welcome in stage 7 as a second check.
 
 ## Stage 7 · Self-review
 
 Score every plate on every marker before a person sees it. Read `references/self-review.md` for the full marker list, how to check each one, and the fix that goes with each failure.
 
-1. **Look at the plate yourself.** Check product shape, label, colour, count, stray text and logos, AI tells, and whether the one idea reads at a glance.
+1. **Look at the plate yourself.** Check product shape, label, colour, count, stray text and logos, AI tells, and whether the one idea reads at a glance. For a small label, `creative_review` with `regions` or `boxes` around the pack gives a magnified crop, and its rubric adds brand guardrail checks that direct mode never applied.
 2. **Run the measurements:**
    ```bash
    python3 scripts/measure_plate.py <plate>/r1.jpg --layout <plate>/plate.json --out <plate>/r1.measure.json
@@ -212,7 +226,7 @@ Approved plates move to the ad frames with their layout map: copy zone, product 
 ## Posting to Figma
 
 Post every round to the Figma file the user names, in a **new section** per round. Never overwrite or delete earlier sections. For each round:
-- Caption every plate with its id, route, and flags.
+- Caption every plate with its id, model and resolution, Kommerce creative id, and flags.
 - Mark picks as PICK.
 - Put rejects in a "not used" section, each with its reason.
 
@@ -236,9 +250,8 @@ Gotchas:
 
 | Script | What it does |
 |---|---|
-| `scripts/compile_prompt.py` | Builds `prompt.txt` and `refs.json` from `plate.json` and the product lock. `--previous` prints a line diff. |
+| `scripts/compile_prompt.py` | Builds `prompt.txt`, `refs.json` and `kommerce.json` (the `creative_generate` call) from `plate.json` and the product lock. `--previous` prints a line diff. |
 | `scripts/lint_prompt.py` | Checks the nine-line structure, negatives, number sizes, backfire words, brand bans and the word budget. Exits 1 on errors. |
-| `scripts/generate_plate.mjs` | One image call through fal or Gemini on the app keys. `--dry-run` shows the route and cost. Writes meta JSON. |
 | `scripts/measure_plate.py` | Copy-zone calm, text colour, colour cast, salience, the 4:5 crop and a size estimate. Works without Pillow on macOS (uses `sips`). |
 
-Script paths in this file are relative to this skill's folder. Every script takes `--help`. The key file defaults to `~/Documents/juno-mvp/backend/.env`; override it with `--env` or the `BACKPLATE_ENV` variable.
+Script paths in this file are relative to this skill's folder. Every script takes `--help`. Generation itself is a Kommerce MCP call, not a script: no keys live in this skill.
