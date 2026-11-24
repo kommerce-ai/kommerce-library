@@ -4,15 +4,17 @@ job: creative-generation
 description: >
   Adds a new test's static ads to a brand's EXISTING Figma creative board. Reads the board's
   previous tests and the brand's Kommerce tests and briefs as reference, gets the new test planned
-  in Statics mode (via creative-brief-builder), makes text-free backplates in Kommerce, and builds
-  the test record plus finished 4:5 / 1:1 / 9:16 statics on the Ad Statics page using the board's
-  own components. Use when someone asks to "add a new test to the Figma board", "make the statics
-  for T-n in Figma", "generate statics for [brand]'s next test", or turn a statics brief into ads
-  on the board. Not for building a new board (use figma-board-generation) and not for a brief
-  with no Figma output (use creative-brief-builder).
+  in Statics mode (via creative-brief-builder), makes backplates with Kommerce's generate tools
+  (reuse, custom direct prompts, edits of real photos, template product bases), QAs each plate's
+  product and label with creative_review crops, comments and edits, and builds the test record plus
+  finished 4:5 / 1:1 / 9:16 statics on the Ad Statics page using the board's own components. Use
+  when someone asks to "add a new test to the Figma board", "make the statics for T-n in Figma",
+  "generate statics for [brand]'s next test", or turn a statics brief into ads on the board. Not
+  for building a new board (use figma-board-generation) and not for a brief with no Figma output
+  (use creative-brief-builder).
 owner: som
 status: draft
-version: 1
+version: 2
 updated: 2026-11-24
 ---
 
@@ -41,7 +43,9 @@ through. They are listed under **Approval gates**.
    the user before any brief is final (creative-brief-builder's strategy check does this).
 2. **Spending from the Kommerce wallet.** `creative_generate` without `confirm` returns a quote.
    Show the image count and dollars, and call again with `confirm` only after the user says yes.
-   Generated images are also added to the brand's Kommerce library; say so in the same ask.
+   Generated images are also added to the brand's Kommerce library; say so in the same ask. Every
+   fix (edit, reroll) is a new spend and gets its own quote. Approving plates in Kommerce
+   (`creative_review` decision) also waits for the user's pick.
 3. **Saving the test to Kommerce.** `test_create` and `brief_write` only if the user chose that.
    Default is **Figma only**. If the test is already in Kommerce (they gave a T-n), don't create
    another one.
@@ -75,7 +79,8 @@ Ask for whatever is missing in one message.
   `skillNames` on every `use_figma` call.
 - **Kommerce:** `brand_list, brand_get, test_list, test_get, test_idea_list, brief_list,
   brief_get, learning_list, pattern_get, pattern_ad_list, creative_list, product_list,
-  creative_generate, operation_get, creative_get, creative_review` (plus `test_create`,
+  template_list, template_get, creative_generate, operation_get, operation_cancel, creative_get,
+  creative_review, creative_comment` (plus `test_create`,
   `brief_write`, `brief_update` only if saving in Kommerce).
 - **Desktop browser:** load all `mcp__remote-devices__Claude_Browser__` tools in one ToolSearch
   call and read the built-in-browser skill first. Claude in Chrome tools work the same way.
@@ -133,28 +138,76 @@ The test label is the highest T-n across Kommerce and the board, plus one.
 
 ### 4. Plan each ad's plate
 
-For every row in §6 (A1, A2, B1 …), decide where its image comes from, in this order:
+For every row in §6 (A1, A2, B1 …), pick where its image comes from. Reuse first, because it's
+free and already on-brand; generate when the brief's visual doesn't exist yet.
 
-1. **Reuse** a real image already on the board (Asset Library hash) when the brief's "Image visual"
-   matches a product photo, store photo or approved creative. Cheapest and on-brand.
-2. **Reuse** an approved Kommerce creative (`creative_list`) not yet on the board.
-3. **Generate** a text-free plate in Kommerce (step 5), only for scenes the brand allows
-   (`imageAvoid`: no AI people if banned; `brief_kind` `ai_image` only for product-only scenes).
+| Option | When | Tool |
+|---|---|---|
+| **Reuse: board image** | The brief's "Image visual" matches a product photo, store photo or approved creative already in the Asset Library | Existing `imageHash`, no spend |
+| **Reuse: Kommerce creative** | An approved creative not yet on the board fits | `creative_list`, then upload (step 6) |
+| **Direct prompt** (custom plate) | A specific scene the brief describes: a setting, props, light, a hand holding the product, a flat-lay. The most control | `creative_generate` mode `direct` |
+| **Edit a real photo** | A real board or website photo is close but needs a new background, crop, season or prop | `creative_generate` mode `edit` with `image_url` + `note` |
+| **Template + product base** | The brief names a layout family (comparison, ingredient feature, hero product …) and a Kommerce template fits | `template_list` / `template_get`, then mode `product_base` |
+| **Full Kommerce ad** (copy rendered in) | Only when the user wants a Kommerce-rendered version next to the Figma ones, and the test is saved in Kommerce | mode `brief` with `brief_ids` + `hook_indexes`, or `test_id` |
 
-Matched pairs (A1/B1) share one plate and differ only in the variable's words. Write the plan as
-a short table (ad id → source → hash or "generate") and show it with the Gate 2 quote.
+Rules for every generated plate:
+- **Text-free** (except the brief option): the copy lives in the Figma overlay so it stays editable.
+- **Matched pairs** (A1/B1) share one plate and differ only in the variable's words.
+- **Brand rules first:** no AI people if `imageAvoid` bans them; packaging must be the current
+  version (compare with the newest product photo or website image).
+- **Leave room for the copy:** say where the product sits and that the top or bottom third (the
+  side the overlay variant puts copy) stays calm and uncluttered.
 
-### 5. Generate the plates (Gate 2)
+**Writing a direct prompt.** Mode `direct` sends the prompt straight to the model: no brief, no
+template, no guardrails compiled in. So the prompt carries everything:
+- Describe what to SHOW: subject, the product's exact role and position, setting, props, light,
+  palette (the guide's hexes in words), camera height, where the empty copy space is.
+- Never name what you don't want ("no text", "no people"): naming it reliably renders it. Say
+  "clean, uncluttered surface", "an empty kitchen counter" instead.
+- References do the identity work: `reference_product_ids` (the hero product, always),
+  `reference_creative_ids` (a winning ad's mood), `reference_urls` (a board or website photo).
+  Up to 6 of each.
+- Keep the scene inside the brand's photography direction from `brand_get` guide.
+- The prompt lint runs with the quote: fix its findings before confirming.
 
-- `creative_generate`: mode `direct` with `reference_product_ids` for text-free scenes, or
-  `product_base` for clean product plates. Use mode `brief` with `brief_ids` and `hook_indexes`
-  only if the test was saved in Kommerce. Always ask for **no text in the image**: the copy lives
-  in the Figma overlay so it stays editable.
-- Call once without `confirm`, show the quote (image count, dollars) with the plate plan, call
-  with `confirm` only after a yes.
-- Wait with `operation_get`, then `creative_get` for the URLs. Run `creative_review` for QA, and
-  check product, packaging and the scene against `imageAvoid`. Fix failures with mode `edit` and a
-  note. A render with baked-in text gets regenerated, never painted over.
+**Model, size and resolution.**
+- `fal-ai/nano-banana-pro/edit` (default): best product identity. Use **4K**, because label text
+  degrades below 4K.
+- `openai/gpt-image-2/edit`: when the label or packaging text must be legible and exact (max 2K).
+- `fal-ai/bytedance/seedream/v5/lite/edit`: cheap fallback if the default is rate-limited.
+- `aspect_ratio` per placement: render the 4:5 and, if Stories/Reels are on, a separate 9:16 of
+  the same scene. 1:1 crops from the 4:5 in Figma unless the product would be cut.
+- `count` / `candidates`: 2–3 per plate so there's a choice; more costs more.
+- Pass `request_id` (test + ad id + attempt) so a retry never doubles the spend.
+
+Write the plan as a table (ad id → option → model, size → references → prompt summary) and show it
+with the Gate 2 quote.
+
+### 5. Generate and QA the plates (Gate 2)
+
+1. **Quote.** Call `creative_generate` for each plate without `confirm`. Show the plate plan, every
+   quote and any prompt-lint findings together, with the total. For `product_base`, say that every
+   later ad from that template and product inherits the base.
+2. **Generate** with `confirm` only after a yes. `operation_get` until done (a 4K render takes about
+   two minutes), then `creative_get` for the URLs. `operation_cancel` stops renders not yet sent.
+3. **Product bases first.** If a `product_base` ran, review it and approve or reject it with
+   `creative_review base_ids` before generating anything that builds on it.
+4. **Inspect every plate** with `creative_review` (no decision) for the QA rubric: craft, product
+   truth, brand identity, claims, AI tells, the brand's own checks. Then read the product itself:
+   - `regions` (e.g. `center`, `bottom-third`) or `boxes` around the pack for magnified crops;
+   - check the **label**: product name, flavour/variant, size, logo and packaging version match the
+     catalogue and the newest product photo; no invented or garbled text, no extra products;
+   - check the copy space is clean, and there's no baked-in text, watermark or stray logo;
+   - check against `imageAvoid` and the brand's photography direction.
+5. **Fix, don't paint over.** For each problem, `creative_comment` pinned to the region (`anchor`),
+   written as what to DO ("make the label read 'Salted Caramel 50g' as on the product photo"). Then
+   `creative_generate` mode `edit` with the `comment_ids`; it re-runs QA on the new version. If the
+   label still won't hold, switch that plate to `openai/gpt-image-2/edit`. Use `reroll` only when
+   the whole render is wrong. Each fix is a new quote: confirm before spending.
+6. **Show the plates** (thumbnails or URLs, with QA findings) and let the user pick. On their yes:
+   `creative_review` decision `approve` for the chosen ones (`override_reason` if approving past a
+   non-blocking finding, saying why), and `pairs` to attach each 9:16 to its 4:5. Leave the unused
+   candidates untouched.
 
 ### 6. Upload the new images to Figma
 
@@ -228,6 +281,10 @@ This skill hasn't run yet. These come from the `figma-board-generation` run on Y
 
 - **Images can't be downloaded from the cloud workspace.** Fix: the desktop-browser route (step 6).
 - **WebP uploads render blank; files over 10 MB are rejected.** Fix: re-encode, cap at 2400 px.
+- **Known from Kommerce's creation guide (not yet hit here):** label text degrades below 4K on the
+  default model; naming what you don't want in a direct prompt renders it; direct mode applies no
+  brand guardrails, so `creative_review` is the only check; a `product_base` is inherited by every
+  later ad from that template and product.
 - **Kommerce's brief writer repeated one hook across all briefs.** Fix: the **Do not reuse** check
   in step 3; this skill takes its copy from creative-brief-builder instead.
 - **`brief_write` rejects key messages over 600 characters.**
@@ -260,4 +317,5 @@ This skill hasn't run yet. These come from the `figma-board-generation` run on Y
 
 | Version | Date | What changed |
 |---|---|---|
+| 2 | 2026-11-24 | Added Kommerce generation options (direct prompt, edit a real photo, template + product base, full Kommerce ad), model choice, and plate QA with label crops, comments and edits. Som wanted custom backplates and real product-label checks |
 | 1 | 2026-11-24 | First version, written with Som: adds new test statics to an existing board, using creative-brief-builder for the test |
