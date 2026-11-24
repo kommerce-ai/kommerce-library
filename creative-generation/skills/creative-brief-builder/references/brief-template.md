@@ -24,10 +24,11 @@ this file, this file wins.
    `**[N] ad set(s) × [N] [statics|videos|creator videos|motion pieces] = [N] ads | Total budget $[N] ($[N]/day)**`
 8. **Creative IDs:** `A1`, `A2`… for version A, `B1`… for version B. A single version tested
    against break-even uses `A` IDs only. Matched pairs sit on adjacent rows (A1, B1, A2, B2…).
-9. **References are real links**, one or more per creative: an own-ad reference (the Kommerce ad
-   name, plus a Meta Ad Library link for the brand's page) and/or a competitor reference (a
-   Foreplay or Ad Library URL from Kommerce competitor research, or an Ad Library search URL for
-   the competitor's name). Never invent an ad-specific archive ID.
+9. **References are real, sourced links**, one or more per creative, following
+   `evidence-and-labels.md` § Reference links: every URL was returned by a tool in this session
+   or pasted by Kendall, and its link text matches what it opens (a search or Page link never
+   carries a specific ad's name). Never invent, guess or assemble an ad-specific URL or ID. If no
+   real link exists, write the ad name and `No link: [reason]` instead.
 10. **Before writing the doc:** fill the template in `/home/claude/brief.md`, run
     `python3 <skill folder>/scripts/check_brief.py /home/claude/brief.md`, fix everything it
     reports until it prints `OK`, then write the doc with each block copied unchanged.
@@ -109,7 +110,7 @@ We believe [change] will [result] compared with [control or break-even], because
 
 | ID | Format | Ad headline · CTA | Image visual | Image copy | Lever · reference | Ad copy |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | [Static format] | [Meta headline] ([N] chars) · [CTA button] | [Composition: subject, product's role, where the offer sits] | **[Headline]** / [Subline] / [Offer line or "—"] | [OLSEN lever] · [Reference name](https://...) | [Primary text] ([N] chars) |
+| A1 | [Static format] | [Meta headline] ([N] chars) · [CTA button] | [Composition: subject, product's role, where the offer sits] | **[Headline]** / [Subline] / [Offer line or "—"] | [OLSEN lever] · [Link text matching the URL](URL from a tool result) or [Ad name] · No link: [reason] | [Primary text] ([N] chars) |
 
 [Video, Trybe creators and Motion only: one detail block per creative, as below. Statics: nothing here.]
 

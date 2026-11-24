@@ -54,6 +54,24 @@ CHARS_RE = re.compile(r"^(.*?)\s*\((\d+) chars\)")
 errors = []
 
 
+LINK_RE = re.compile(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)")
+FAKE_URL_RE = re.compile(
+    r"example\.(com|org)|placeholder|your[-_]?(brand|page|ad)|\.\.\.|xxx|<|>|%5B|%3C"
+    r"|[?&](id|view_all_page_id)=(\d)\2{5,}(&|$)|[?&](id|view_all_page_id)=(1234567890?|123456|9876543210?|0+)(&|$)"
+    r"|[?&](id|view_all_page_id)=(&|$)", re.I)
+
+
+def check_link(where, label, url):
+    """Catch URLs that were made up rather than returned by a tool."""
+    if FAKE_URL_RE.search(url):
+        err(f"{where}: link '{label}' looks invented ({url}). Use a URL a tool returned, or 'No link: [reason]'")
+        return
+    search_link = "facebook.com/ads/library" in url and ("q=" in url or "view_all_page_id=" in url) and "id=" not in url.replace("view_all_page_id=", "")
+    if search_link and not (label.startswith("Ad Library search:") or label.endswith("ads in the Meta Ad Library")):
+        err(f"{where}: link '{label}' opens an Ad Library search/Page, not one ad. "
+            "Label it 'Ad Library search: [name]' or '[Brand] ads in the Meta Ad Library'")
+
+
 def err(m):
     errors.append(m)
 
@@ -217,8 +235,11 @@ def check_test(title, lines, expected_n, expected_t):
             chars_check(f"{where} › {r[0]}", r[2].split(" · ")[0], 40, "Meta headline")
             if " · " not in r[2]:
                 err(f"{where} › {r[0]}: 'Ad headline · CTA' must be '[headline] ([N] chars) · [CTA]'")
-            if not re.search(r"\]\(https?://[^)]+\)", r[5]):
-                err(f"{where} › {r[0]}: 'Lever · reference' needs at least one real markdown link")
+            links = LINK_RE.findall(r[5])
+            if not links and "No link:" not in r[5]:
+                err(f"{where} › {r[0]}: 'Lever · reference' needs a sourced link or 'No link: [reason]'")
+            for label, url in links:
+                check_link(f"{where} › {r[0]}", label, url)
             chars_check(f"{where} › {r[0]}", r[6], 400, "Ad copy")
             if not r[4].startswith("**"):
                 err(f"{where} › {r[0]}: 'Image copy' must start with the bold headline")

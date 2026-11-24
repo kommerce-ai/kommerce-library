@@ -14,7 +14,7 @@ description: >
   olsen-angle-engine and hook-writer: existing angles or copy go INTO a test here.
 owner: som
 status: draft
-version: 1
+version: 2
 updated: 2026-11-24
 ---
 
@@ -36,6 +36,10 @@ Three rules override everything else:
    image- or video-model prompts (camera specs, render settings, model syntax). Kommerce's
    generator and the designer or editor turn the brief into pixels.
 
+And one rule for links: **never make up a URL.** Every reference link was returned by a Kommerce
+tool in this session or pasted by Kendall, and its text matches what it opens. No real link →
+write `No link: [reason]`. See `references/evidence-and-labels.md` § Reference links.
+
 ---
 
 ## Entry modes (kept)
@@ -49,7 +53,8 @@ Detect the mode and proceed. Don't interrogate Kendall.
    values, map it to the closest real value and flag the mapping. Don't silently swap it.
 3. **Swipe to model.** Keep the URL as INSPO, log it as `COMP` evidence, and model the
    structure and pacing, never the copy. Swipe links are usually login-gated, so ask for the
-   transcript, or pull the ad through the Foreplay tools if it's there.
+   transcript, or pull the ad through `competitor_research_run` if it's there. Use the URL exactly
+   as pasted; never rewrite it.
 4. **"What should we test next?"** Start from `test_idea_list`, then pressure-test each
    suggestion against learnings and patterns before writing it up.
 
@@ -196,7 +201,8 @@ Kommerce renames tools from time to time. If a name here is refused, call `serve
 current names and what changed, then carry on. As of Nov 2026: `brand_list`, `brand_get`,
 `learning_list`, `pattern_get`, `pattern_ad_list`, `test_list`, `test_get`, `test_idea_list`,
 `test_create`, `brief_write`, `creative_generate`, `creative_copy_write`, `ad_tag_update`,
-`persona_save`, `competitor_research_run`, `ad_publish` (always paused).
+`persona_save`, `competitor_research_run`, `meta_get` (performance, account, previews, audit),
+`ad_publish` (always paused).
 
 ## What good looks like
 - `OPEN:` how you'd know a brief from this skill worked (e.g. test launched unchanged, read cleanly, beat the bar). Owner to fill in.
@@ -208,3 +214,4 @@ current names and what changed, then carry on. As of Nov 2026: `brand_list`, `br
 | Version | Date | What changed |
 |---|---|---|
 | 1 | 2026-11-24 | First version, filed from Som's Claude skill (creative-brief-builder) |
+| 2 | 2026-11-24 | Stop invented reference URLs: § Reference links (sources per link type), `No link: [reason]` allowed, checker rejects placeholder/mismatched links, stale tool names replaced |

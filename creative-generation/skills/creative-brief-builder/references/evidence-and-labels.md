@@ -10,14 +10,41 @@
 | Patterns | `pattern_get` (all dimensions; also `traffic: cold` for cold-only) | persona / awareness / angle / page groups with Winning / Front-runner / Promising / Losing / Too early, chance_pays, funnel leak | `PAT` |
 | Ads behind a pattern | `pattern_ad_list` | the actual ads in a cell, with tag sources and confidence | `PAT` |
 | Past & live tests | `test_list` → `test_get` | T-n results; avoid repeating an answered question | `T-n` |
-| Account numbers | `get_meta_performance` (window 7d/14d/30d) | spend, ROAS, AOV, CTR, orders | `META-7`, `META-14`, `META-30` |
+| Account numbers | `meta_get` view `performance` (time preset 7d/14d/30d) | spend, ROAS, AOV, CTR, orders | `META-7`, `META-14`, `META-30` |
 | Funnel | `test_get` / patterns funnel fields | clicks → ATC → checkout → orders | `META-FUNNEL` |
 | Bar & budget | `test_idea_list` | break-even ROAS/CPA, engine budget, stop rule | `COGS` / `BAR` |
-| Account audit | `get_meta_audit` (if one exists) | structural or tracking findings | `AUDIT` |
-| Competitors | `get_competitor_ads`, `search_foreplay_ads`, `find_foreplay_brand`, `get_swipefile_ads`, `get_foreplay_board_ads` | live/archived ads, what they repeat, how long they run | `COMP` |
+| Account audit | `meta_get` view `audit` (if one exists) | structural or tracking findings | `AUDIT` |
+| Competitors | `brand_get` sections `competitors` (saved research first), then `competitor_research_run` (Foreplay, web, Meta Ad Library; quote first, then `confirm`) | live/archived ads with their URLs, what they repeat, how long they run | `COMP` |
+| Reference links | see § Reference links below | the only URLs a brief may cite | — |
 
 When competitor research is thin in Kommerce, web search of the Meta Ad Library or other public
 sources is allowed. Tag it `COMP` and name the source.
+
+## Reference links (where every URL in a brief comes from)
+
+A URL goes into a brief **only if a tool returned it in this session, or Kendall pasted it.**
+Never type, guess, complete or "tidy" a URL. Never build an ad-specific URL from an ad name, an
+ad ID or a pattern you remember: Meta Ad Library archive IDs (`?id=`) are not Meta ad IDs, and
+Foreplay share links can't be guessed.
+
+| Reference | Where the URL comes from | Link text |
+|---|---|---|
+| Own ad (one specific ad) | `meta_get` view `previews` with that `ad_id` (shareable preview link), or a URL field on the ad in `pattern_ad_list` / `meta_get` `include: ["creative"]` with `detail: "full"` | the exact Kommerce/Meta ad name |
+| Own brand's ads (all of them) | `meta_get` view `account` → the Page id, then `https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=ALL&view_all_page_id=<page id>` | `[Brand] ads in the Meta Ad Library` (no ad name) |
+| Competitor ad | the URL on that ad in `competitor_research_run` results or saved research in `brand_get` `competitors` (Foreplay, Ad Library or web finding) | `[Competitor]: [what the ad is]`, as the research describes it |
+| Competitor's ads (all of them) | `https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=ALL&q=<competitor name, URL-encoded>&search_type=keyword_unordered` | `Ad Library search: [Competitor]` |
+| Swipe Kendall shared | the URL exactly as pasted | `Swipe from Kendall: [brand]` |
+
+Rules:
+- **Link text must match what the URL opens.** A search or Page-level link never carries a
+  specific ad's name; only a link that opens that one ad may.
+- The two template URLs above are the only URLs you may assemble yourself, and only with a
+  Page id a tool returned or a competitor's name.
+- **No real link?** Write the ad name and `No link: [reason]` (for example
+  `build-own-omi · No link: Meta returned no preview`). That is better than a link that doesn't
+  open. The checker accepts it.
+- Before delivering, every URL in the brief must appear in a tool result or a message from
+  Kendall in this conversation. If you can't point to where it came from, remove it.
 
 ### Evidence rules
 - **Every claim carries a tag.** A line with no tag doesn't go into Why, Hypothesis or Evidence.

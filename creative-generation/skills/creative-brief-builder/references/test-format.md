@@ -54,10 +54,11 @@ One row per ad (rules in `creative-modes.md`, words in `copywriting.md`):
   CTA button.
 - **Image visual:** the composition. **Image copy:** bold on-image headline / subline / offer
   line.
-- **Lever · reference:** the OLSEN lever, then real links. Own ads: the brand's Meta Ad Library
-  search link, with the ad name. Competitors: Foreplay or Ad Library links from
-  `competitor_research_run` / saved research, or an Ad Library search link for their name.
-  Never invent an ad-specific ID.
+- **Lever · reference:** the OLSEN lever, then links sourced as in `evidence-and-labels.md`
+  § Reference links. Own ad: its `meta_get` `previews` link with the ad name, or the brand's Ad
+  Library Page link (from the Page id in `meta_get` `account`) without an ad name. Competitors:
+  the URL `competitor_research_run` / saved research returned, or `Ad Library search: [name]`.
+  Never invent or guess a URL; with none, write `No link: [reason]`.
 - **Ad copy:** the Meta primary text with its character count (aim ≤125, hard limit 400).
 No model-prompt syntax, lens or render settings, seeds or negative prompts anywhere.
 
@@ -80,7 +81,7 @@ to Test QA as "**Blocker:** …".
    - `page_url`, `offer_name`, `price`, `budget_type`, `total_budget` as planned
 3. `test_get` to read the version asset ids, then `brief_write` per version with `kind` and
    `creatives[]` of `{says, shows}` (≤6 each) and `notes` for the rationale.
-4. Stop there. Generating creatives (`generate_test_creatives`) and `publish_test` (always
+4. Stop there. Generating creatives (`creative_generate`) and `ad_publish` with `test_id` (always
    paused) happen only when Kendall asks.
 
 If a test needs two awareness levels or two personas, Kommerce stores one each. Either split it
