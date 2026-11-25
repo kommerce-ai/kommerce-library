@@ -181,7 +181,7 @@ template, no guardrails compiled in. So the prompt carries everything:
 - Pass `request_id` (test + ad id + attempt) so a retry never doubles the spend.
 
 **Custom plates go through the backplate generator.** For every **Direct prompt** row, follow
-`static-backplate-generator/SKILL.md` (in this skill's folder) from its stage 1 to stage 7: plate
+`static-backplate-generator/BACKPLATE.md` (in this skill's folder) from its stage 1 to stage 7: plate
 card, product lock, direction, scene and layout map, the compiled nine-line prompt and its lint,
 Kommerce generation, and self-review. Its prompt is compiled from cards, never typed, so the
 guidance below on writing a direct prompt is what its compiler already does. Use its layout map
