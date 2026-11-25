@@ -206,7 +206,9 @@ with the Gate 2 quote.
      catalogue and the newest product photo; no invented or garbled text, no extra products;
    - check the copy space is clean, and there's no baked-in text, watermark or stray logo;
    - check against `imageAvoid` and the brand's photography direction.
-5. **Fix, don't paint over.** For each problem, `creative_comment` pinned to the region (`anchor`),
+5. **Fix, don't paint over.** A custom plate from the backplate generator is fixed its way: change
+   the card, recompile, generate fresh; never `edit` the image. For the other plate types (edits
+   of real photos, template product bases), for each problem, `creative_comment` pinned to the region (`anchor`),
    written as what to DO ("make the label read 'Salted Caramel 50g' as on the product photo"). Then
    `creative_generate` mode `edit` with the `comment_ids`; it re-runs QA on the new version. If the
    label still won't hold, switch that plate to `openai/gpt-image-2/edit`. Use `reroll` only when
