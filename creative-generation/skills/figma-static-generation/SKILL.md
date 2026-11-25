@@ -14,8 +14,8 @@ description: >
   (use creative-brief-builder).
 owner: som
 status: draft
-version: 2
-updated: 2026-11-24
+version: 3
+updated: 2026-11-25
 ---
 
 # Figma Static Generation (new test on an existing board)
@@ -180,6 +180,13 @@ template, no guardrails compiled in. So the prompt carries everything:
 - `count` / `candidates`: 2–3 per plate so there's a choice; more costs more.
 - Pass `request_id` (test + ad id + attempt) so a retry never doubles the spend.
 
+**Custom plates go through the backplate generator.** For every **Direct prompt** row, follow
+`static-backplate-generator/SKILL.md` (in this skill's folder) from its stage 1 to stage 7: plate
+card, product lock, direction, scene and layout map, the compiled nine-line prompt and its lint,
+Kommerce generation, and self-review. Its prompt is compiled from cards, never typed, so the
+guidance below on writing a direct prompt is what its compiler already does. Use its layout map
+for the copy side the board's overlay variant puts copy on. Its quotes are this skill's Gate 2.
+
 Write the plan as a table (ad id → option → model, size → references → prompt summary) and show it
 with the Gate 2 quote.
 
@@ -317,5 +324,6 @@ This skill hasn't run yet. These come from the `figma-board-generation` run on Y
 
 | Version | Date | What changed |
 |---|---|---|
+| 3 | 2026-11-25 | Custom plates (Direct prompt rows) now run through the bundled `static-backplate-generator`: cards, compiled prompt, lint, Kommerce generation, self-review. That generator now makes images only through Kommerce, with no fal or Gemini keys |
 | 2 | 2026-11-24 | Added Kommerce generation options (direct prompt, edit a real photo, template + product base, full Kommerce ad), model choice, and plate QA with label crops, comments and edits. Som wanted custom backplates and real product-label checks |
 | 1 | 2026-11-24 | First version, written with Som: adds new test statics to an existing board, using creative-brief-builder for the test |
