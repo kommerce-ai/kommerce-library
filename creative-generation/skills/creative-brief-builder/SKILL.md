@@ -177,7 +177,7 @@ value: the size of the gap the evidence shows × how cheap the test is to read.
   columns and row labels, plus the four section-8 mode tables. **Read every time, before
   writing.**
 - `scripts/check_brief.py`: enforces the template. Run it on every brief before delivering.
-- `examples/sample-brief.md`: a filled brief that passes the checker.
+- `examples/sample-brief.md`: a filled brief (Ruth+Bo, T-7) that passes the checker, including one copy legend per creative.
 - `references/test-format.md`: what to write in each numbered section, and how to save to
   Kommerce. **Read every time.**
 - `references/creative-modes.md`: the four modes, how to choose one, their `brief_kind`, and

@@ -5,7 +5,9 @@ Usage: python3 scripts/check_brief.py /home/claude/brief.md
 Prints "OK" and exits 0 when the plan matches the template; otherwise lists every problem and
 exits 1. Fix all problems before writing the doc.
 """
+import json
 import re
+from pathlib import Path
 import sys
 
 TOP = ["TL;DR overview", "Brand guidelines for creatives", "Creative tests"]
@@ -118,6 +120,55 @@ def field_table(where, lines, expected):
     return {r[0]: (r[1] if len(r) > 1 else "") for r in rows}
 
 
+LIB = Path(__file__).resolve().parent.parent / "references" / "copy-library"
+_LIB_CACHE = {}
+
+
+def library():
+    if not _LIB_CACHE:
+        for f in ("principles", "headlines"):
+            p = LIB / f"{f}.jsonl"
+            if p.exists():
+                for l in p.read_text().splitlines():
+                    if l.strip():
+                        r = json.loads(l)
+                        _LIB_CACHE[r["id"]] = r
+    return _LIB_CACHE
+
+
+LEGEND_RE = re.compile(
+    r"Legend: (?P<legend>[^·]+?) · (?P<pid>CL-[a-z]+-\d{3}) [^·]+? · "
+    r"Model: [“\"](?P<model>.+?)[”\"] \((?P<hid>CL-H-[a-z]+-[a-z0-9]+)\) · Applied as: (?P<how>[^·]+)")
+
+
+def legend_check(where, cell):
+    """One copy legend per creative: one principle and one exact model headline, both theirs."""
+    slugs = set(re.findall(r"\bCL-(?:[HAT]-)?([a-z]+)-", cell))
+    m = LEGEND_RE.search(cell)
+    if not m:
+        err(f"{where}: 'Lever · reference' needs 'Legend: [Copywriter] · [CL-id] [principle name] · "
+            f"Model: “[exact headline]” ([CL-H-id]) · Applied as: [how the line uses it]'")
+        return
+    if len(slugs) != 1:
+        err(f"{where}: reference exactly one copy legend; found {sorted(slugs)}")
+    lib = library()
+    if not lib:
+        return
+    p, h = lib.get(m["pid"]), lib.get(m["hid"])
+    if not p:
+        err(f"{where}: principle {m['pid']} is not in the copy library")
+    if not h:
+        err(f"{where}: model headline {m['hid']} is not in the copy library")
+        return
+    if m["model"].strip() != h["headline"].strip():
+        err(f"{where}: model headline must be quoted exactly as {m['hid']}: “{h['headline']}”")
+    for rec in (p, h):
+        if rec and rec["copywriter"] != m["legend"].strip():
+            err(f"{where}: {rec['id']} is {rec['copywriter']}, not {m['legend'].strip()}")
+    if len(m["how"].strip()) < 15:
+        err(f"{where}: 'Applied as' must say how the line uses the model")
+
+
 def chars_check(where, cell, limit, what):
     m = CHARS_RE.match(cell)
     if not m:
@@ -219,6 +270,7 @@ def check_test(title, lines, expected_n, expected_t):
                 err(f"{where} › {r[0]}: 'Ad headline · CTA' must be '[headline] ([N] chars) · [CTA]'")
             if not re.search(r"\]\(https?://[^)]+\)", r[5]):
                 err(f"{where} › {r[0]}: 'Lever · reference' needs at least one real markdown link")
+            legend_check(f"{where} › {r[0]}", r[5])
             chars_check(f"{where} › {r[0]}", r[6], 400, "Ad copy")
             if not r[4].startswith("**"):
                 err(f"{where} › {r[0]}: 'Image copy' must start with the bold headline")

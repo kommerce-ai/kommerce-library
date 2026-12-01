@@ -54,7 +54,8 @@ One row per ad (rules in `creative-modes.md`, words in `copywriting.md`):
   CTA button.
 - **Image visual:** the composition. **Image copy:** bold on-image headline / subline / offer
   line.
-- **Lever · reference:** the OLSEN lever, then real links. Own ads: the brand's Meta Ad Library
+- **Lever · reference:** the OLSEN lever, then the one copy legend (copywriter, principle,
+  exact model headline, how it's applied; `copywriting.md` §3), then real links. Own ads: the brand's Meta Ad Library
   search link, with the ad name. Competitors: Foreplay or Ad Library links from
   `competitor_research_run` / saved research, or an Ad Library search link for their name.
   Never invent an ad-specific ID.

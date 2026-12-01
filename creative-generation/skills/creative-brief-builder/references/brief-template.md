@@ -28,6 +28,10 @@ this file, this file wins.
    name, plus a Meta Ad Library link for the brand's page) and/or a competitor reference (a
    Foreplay or Ad Library URL from Kommerce competitor research, or an Ad Library search URL for
    the competitor's name). Never invent an ad-specific archive ID.
+9b. **One copy legend per creative.** "Lever · reference" names one copywriter, one of their
+    principles and one of their real headlines quoted exactly, then how the line applies it
+    (format in `copywriting.md` §3). Matched pairs share the legend. The checker verifies it
+    against `references/copy-library/`.
 10. **Before writing the doc:** fill the template in `/home/claude/brief.md`, run
     `python3 <skill folder>/scripts/check_brief.py /home/claude/brief.md`, fix everything it
     reports until it prints `OK`, then write the doc with each block copied unchanged.
@@ -109,7 +113,7 @@ We believe [change] will [result] compared with [control or break-even], because
 
 | ID | Format | Ad headline · CTA | Image visual | Image copy | Lever · reference | Ad copy |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | [Static format] | [Meta headline] ([N] chars) · [CTA button] | [Composition: subject, product's role, where the offer sits] | **[Headline]** / [Subline] / [Offer line or "—"] | [OLSEN lever] · [Reference name](https://...) | [Primary text] ([N] chars) |
+| A1 | [Static format] | [Meta headline] ([N] chars) · [CTA button] | [Composition: subject, product's role, where the offer sits] | **[Headline]** / [Subline] / [Offer line or "—"] | [OLSEN lever] · Legend: [Copywriter] · [CL-id] [Principle name] · Model: “[Exact model headline]” ([CL-H-id]) · Applied as: [How the line uses the model] · [Reference name](https://...) | [Primary text] ([N] chars) |
 
 [Video, Trybe creators and Motion only: one detail block per creative, as below. Statics: nothing here.]
 
