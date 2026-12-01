@@ -18,6 +18,26 @@ Every principle's `evidence` lists the headline, ad or teaching ids it was disti
 every record's `source` names the Drive file and page. The build fails if any evidence id is
 missing.
 
+## How search works (`scripts/find_copy_refs.py`)
+
+1. **Tag filters** drop records that don't fit (`--slot --awareness --medium --appeal --device
+   --copywriter`). A record tagged `any` passes but scores lower than an exact match.
+2. **Text relevance:** `--q` is scored with BM25 (rare words count more), after expanding copy
+   synonyms (guarantee → risk-reversal, money-back, trial…).
+3. **Quality:** small bonus for evidence links; penalty for `legible: false`.
+4. **Variety:** at most `--per-writer` results per copywriter first (default 1), then filled
+   up to `--limit`. Every result carries `_why` explaining its score.
+
+No vectors: tags do most of the narrowing, Claude can widen its own query, and a plain script
+runs anywhere the skill does. Revisit (as a hybrid on top of BM25) if searches by pasted
+example become common or the library passes ~10k records.
+
+## Building (`scripts/build_copy_library.py`)
+
+`--dry <dir>` validates a collection's extraction without writing; `<dir>` merges it (replacing
+that copywriter's records); `--check` validates the whole library. It rejects unknown tags,
+missing evidence links, rubric weights that don't sum to 1, and verbatim text over the limits.
+
 ## Filter fields (controlled vocabulary)
 
 - `slot`: headline, subhead, lead, body, proof, offer, cta, layout, length, any
@@ -38,16 +58,11 @@ The older Drive payloads (`principles/<copywriter>.json`) are **not** imported: 
 written from text that Drive could extract, which for most of these scanned PDFs was only the
 shared cover collage of Hopkins-era ads, so quotes and attributions are unreliable.
 
-## Adding a collection (same steps as the Schwab pilot)
+## Adding a collection
 
-1. Download the PDF from Drive; render pages with `pdftoppm -r 300 -png`.
-2. Run Tesseract on each page only as a spelling aid; scans of old newsprint OCR badly.
-3. Read each page from 300 dpi tiles (vision) and extract to the fixed schemas: one record per
-   ad, one per numbered headline, one per essay rule. Mark unreadable text `[?]`; never invent.
-4. Skip the cover page (it is the same collage in every collection).
-5. Distill principles from those records; each must cite its evidence ids and carry
-   slot/awareness/medium tags, a `modern_use` line for Meta, and a 2–4 question rubric.
-6. Read the output before it is committed.
+Follow `EXTRACTION.md` (download, render at 300 dpi, read pages as images, write the four
+files, `--dry` until OK), then merge with `build_copy_library.py <dir>` and review the diff
+before committing.
 
 ## Compliance
 

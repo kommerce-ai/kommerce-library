@@ -82,7 +82,9 @@ python3 <skill folder>/scripts/find_copy_refs.py headlines --device negative-war
 python3 <skill folder>/scripts/find_copy_refs.py ads --q "free trial coupon" --limit 2
 ```
 
-Use at most 3 principles per creative and cite their ids in "Lever · reference" next to the
+Never open the `.jsonl` files or the source PDFs; the script is the only way in. Results are
+ranked (tag fit, then BM25 on `--q` with copy synonyms) and spread across copywriters; each
+carries a `_why` line. Use at most 3 principles per creative and cite their ids in "Lever · reference" next to the
 evidence tags. Principles are craft, not evidence: they shape *how* a line is written, while
 *what* it says still comes from VOC, L-n and PAT. Model headlines show the structure to borrow;
 never copy their wording. In Copy QA, score each headline against its cited principle's rubric
