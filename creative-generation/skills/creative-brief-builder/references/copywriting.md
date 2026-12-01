@@ -70,6 +70,42 @@ so on a static the on-image headline must sell the idea alone. The rest is suppo
 
 Three "no"s means rewrite. Then cut: a great sentence is a good sentence made shorter.
 
+**Copy library (look it up, don't read the PDFs).** `references/copy-library/` holds what the
+legendary copywriters' collections teach, extracted once into small JSONL files: principles
+(`CL-…`), proven headlines with why they worked (`CL-H-…`), whole-ad records (`CL-A-…`) and the
+copywriters' own rules (`CL-T-…`). For each creative, after the awareness level and the
+headline's job are fixed, pull 2–3 principles and a few model headlines:
+
+```bash
+python3 <skill folder>/scripts/find_copy_refs.py principles --slot headline --awareness problem-aware --limit 3
+python3 <skill folder>/scripts/find_copy_refs.py headlines --device negative-warning --limit 5
+python3 <skill folder>/scripts/find_copy_refs.py ads --q "free trial coupon" --limit 2
+```
+
+Never open the `.jsonl` files or the source PDFs; the script is the only way in. Results are
+ranked (tag fit, then BM25 on `--q` with copy synonyms) and spread across copywriters; each
+carries a `_why` line.
+
+**One copy legend per creative, chosen before the line is written.** For each creative:
+1. Pick **one** copywriter (the "legend") and **one** of their principles that fits the
+   creative's job, then **one** of that same copywriter's real headlines as the model
+   (`find_copy_refs.py headlines --copywriter "<name>"`). Prefer a headline in the principle's
+   `evidence`.
+2. Write the line *from* the model's structure: borrow its build (e.g. number + noun, then a
+   "which" question; a caption naming a moment; "before you buy it"), never its words.
+3. In "Lever · reference", write exactly:
+   `[OLSEN lever] · Legend: [Copywriter] · [CL-id] [principle name] · Model: “[exact model
+   headline]” ([CL-H-id]) · Applied as: [how this line uses the model] · [own-ad link]`.
+   `check_brief.py` fails the brief if the headline isn't quoted exactly as in the library, if
+   the principle or headline belongs to a different copywriter, or if more than one legend is
+   cited.
+4. **Matched pairs share one legend** (A1 and B1 use the same copywriter, principle and model)
+   so that only the test's variable differs inside the pair. Vary legends across pairs.
+
+Principles are craft, not evidence: they shape *how* a line is written, while *what* it says
+still comes from VOC, L-n and PAT. In Copy QA, score each headline against its principle's
+rubric (`--rubric`). See `references/copy-library/README.md` for the schema.
+
 **Specifics over adjectives.** Numbers only from `claimable_numbers` or the brand's approved
 claims. "$30 of gifts" beats "amazing gifts"; "3–5 hours" beats "long-lasting", but only if
 it's on file.

@@ -5,14 +5,17 @@ Usage: python3 scripts/check_brief.py /home/claude/brief.md
 Prints "OK" and exits 0 when the plan matches the template; otherwise lists every problem and
 exits 1. Fix all problems before writing the doc.
 """
+import json
 import re
+from pathlib import Path
 import sys
 
-TOP = ["TL;DR overview", "Brand guidelines for creatives", "Creative tests"]
-BRAND_BULLETS = ["Voice", "Look", "Product on screen", "Claims", "Never"]
-TEST_SECTIONS = ["1. Hypothesis", "2. Why", "3. Evidence", "4. Plan", "5. Success",
-                 "6. Creative briefs", "7. QA checklists"]
-EVIDENCE_COLS = ["Tag", "Fact", "Strength"]
+TOP = ["TL;DR overview", "Creative tests", "Brand guidelines for creatives"]
+BRAND_BULLETS = ["Palette", "Type", "Look", "Product on screen"]
+TEST_SECTIONS = ["1. Hypothesis", "2. Why", "3. Evidence", "4. Creative briefs", "5. Plan",
+                 "6. Success", "7. QA checklists"]
+EVIDENCE_COLS = ["Tag", "Metrics", "Takeaway"]
+MAX = {"hypothesis": 260, "why": 200, "shared": 300, "metrics": 90, "takeaway": 100}
 FIELD_COLS = ["Field", "Value"]
 PLAN_ROWS = ["Mode", "Product", "Persona", "Awareness", "Angle", "Variable", "Offer", "Landing page",
              "Budget", "Dates", "Campaign", "Budget type", "Ad names", "Additional settings", "Stop rule"]
@@ -25,7 +28,7 @@ TRYBE_ROWS = ["Creator profile", "Creators · deliverables", "Hooks to film", "T
 MOTION_COLS = ["Frame", "Time", "On-screen text", "Motion", "Asset"]
 QA = {
     "Creative QA": [
-        "Every creative follows the brand guidelines above (look, product on screen, never-list).",
+        "Every creative follows the brand guidelines below (palette, type, look, product on screen).",
         "The product is shown accurately; no banned imagery.",
         "Paired creatives differ only in the variable.",
         "Every reference link is real and opens.",
@@ -118,6 +121,55 @@ def field_table(where, lines, expected):
     return {r[0]: (r[1] if len(r) > 1 else "") for r in rows}
 
 
+LIB = Path(__file__).resolve().parent.parent / "references" / "copy-library"
+_LIB_CACHE = {}
+
+
+def library():
+    if not _LIB_CACHE:
+        for f in ("principles", "headlines"):
+            p = LIB / f"{f}.jsonl"
+            if p.exists():
+                for l in p.read_text().splitlines():
+                    if l.strip():
+                        r = json.loads(l)
+                        _LIB_CACHE[r["id"]] = r
+    return _LIB_CACHE
+
+
+LEGEND_RE = re.compile(
+    r"Legend: (?P<legend>[^·]+?) · (?P<pid>CL-[a-z]+-\d{3}) [^·]+? · "
+    r"Model: [“\"](?P<model>.+?)[”\"] \((?P<hid>CL-H-[a-z]+-[a-z0-9]+)\) · Applied as: (?P<how>[^·]+)")
+
+
+def legend_check(where, cell):
+    """One copy legend per creative: one principle and one exact model headline, both theirs."""
+    slugs = set(re.findall(r"\bCL-(?:[HAT]-)?([a-z]+)-", cell))
+    m = LEGEND_RE.search(cell)
+    if not m:
+        err(f"{where}: 'Lever · reference' needs 'Legend: [Copywriter] · [CL-id] [principle name] · "
+            f"Model: “[exact headline]” ([CL-H-id]) · Applied as: [how the line uses it]'")
+        return
+    if len(slugs) != 1:
+        err(f"{where}: reference exactly one copy legend; found {sorted(slugs)}")
+    lib = library()
+    if not lib:
+        return
+    p, h = lib.get(m["pid"]), lib.get(m["hid"])
+    if not p:
+        err(f"{where}: principle {m['pid']} is not in the copy library")
+    if not h:
+        err(f"{where}: model headline {m['hid']} is not in the copy library")
+        return
+    if m["model"].strip() != h["headline"].strip():
+        err(f"{where}: model headline must be quoted exactly as {m['hid']}: “{h['headline']}”")
+    for rec in (p, h):
+        if rec and rec["copywriter"] != m["legend"].strip():
+            err(f"{where}: {rec['id']} is {rec['copywriter']}, not {m['legend'].strip()}")
+    if len(m["how"].strip()) < 15:
+        err(f"{where}: 'Applied as' must say how the line uses the model")
+
+
 def chars_check(where, cell, limit, what):
     m = CHARS_RE.match(cell)
     if not m:
@@ -175,24 +227,38 @@ def check_test(title, lines, expected_n, expected_t):
     if [s[0] for s in subs] != TEST_SECTIONS:
         err(f"{where}: #### sections must be exactly {TEST_SECTIONS}, got {[s[0] for s in subs]}")
     secs = dict(subs)
-    hyp = " ".join(l.strip() for l in secs.get("1. Hypothesis", []) if l.strip())
-    if not hyp.startswith("We believe") or "Against it:" not in hyp:
-        err(f"{where} › Hypothesis: must start 'We believe' and include 'Against it:'")
-    if not any(l.strip() for l in secs.get("2. Why", [])):
-        err(f"{where} › Why: empty")
+    hyp = [l.strip() for l in secs.get("1. Hypothesis", []) if l.strip()]
+    if len(hyp) != 1 or not hyp[0].startswith("We believe"):
+        err(f"{where} › Hypothesis: one line starting 'We believe'")
+    elif len(hyp[0]) > MAX["hypothesis"]:
+        err(f"{where} › Hypothesis: {len(hyp[0])} chars; keep it to one line (≤{MAX['hypothesis']})")
+    why = [l.strip() for l in secs.get("2. Why", []) if l.strip()]
+    if len(why) != 1:
+        err(f"{where} › Why: one line")
+    elif len(why[0]) > MAX["why"]:
+        err(f"{where} › Why: {len(why[0])} chars; keep it to one line (≤{MAX['why']})")
     ev = [t for t in tables_in(secs.get("3. Evidence", []))]
-    if len(ev) != 1 or ev[0][0] != EVIDENCE_COLS or len(ev[0][1]) < 3:
-        err(f"{where} › Evidence: one table {EVIDENCE_COLS} with at least 3 rows")
-    plan = field_table(f"{where} › Plan", secs.get("4. Plan", []), PLAN_ROWS)
-    field_table(f"{where} › Success", secs.get("5. Success", []), SUCCESS_ROWS)
+    if len(ev) != 1 or ev[0][0] != EVIDENCE_COLS or not 3 <= len(ev[0][1]) <= 6:
+        err(f"{where} › Evidence: one table {EVIDENCE_COLS} with 3–6 rows (aim for 5–6)")
+    else:
+        for r in ev[0][1]:
+            if len(r) == 3 and len(r[1]) > MAX["metrics"]:
+                err(f"{where} › Evidence {r[0]}: metrics over {MAX['metrics']} chars; numbers only")
+            if len(r) == 3 and len(r[2]) > MAX["takeaway"]:
+                err(f"{where} › Evidence {r[0]}: takeaway over {MAX['takeaway']} chars; one short sentence")
+    plan = field_table(f"{where} › Plan", secs.get("5. Plan", []), PLAN_ROWS)
+    field_table(f"{where} › Success", secs.get("6. Success", []), SUCCESS_ROWS)
     mode = (plan.get("Mode", "").split("·")[0]).strip()
     if mode not in DETAIL and mode != "Statics":
         err(f"{where} › Plan: Mode must start with Statics, Video, Trybe creators or Motion, got '{mode}'")
     if unit and mode and MODE_UNITS.get(unit) != mode:
         err(f"{where}: volume line says '{unit}' but Plan Mode is '{mode}'")
-    cb = secs.get("6. Creative briefs", [])
-    if not any(l.startswith("**Shared direction:**") for l in cb):
-        err(f"{where} › Creative briefs: '**Shared direction:**' paragraph missing")
+    cb = secs.get("4. Creative briefs", [])
+    sd = [l for l in cb if l.startswith("**Shared direction:**")]
+    if not sd:
+        err(f"{where} › Creative briefs: '**Shared direction:**' line missing")
+    elif len(sd[0]) > MAX["shared"]:
+        err(f"{where} › Creative briefs: shared direction is {len(sd[0])} chars; keep it ≤{MAX['shared']}")
     main = [t for t in tables_in(preamble(cb, "##### ")) if t[0] == BRIEF_COLS]
     if len(main) != 1:
         err(f"{where} › Creative briefs: needs one table with columns {BRIEF_COLS}")
@@ -219,6 +285,7 @@ def check_test(title, lines, expected_n, expected_t):
                 err(f"{where} › {r[0]}: 'Ad headline · CTA' must be '[headline] ([N] chars) · [CTA]'")
             if not re.search(r"\]\(https?://[^)]+\)", r[5]):
                 err(f"{where} › {r[0]}: 'Lever · reference' needs at least one real markdown link")
+            legend_check(f"{where} › {r[0]}", r[5])
             chars_check(f"{where} › {r[0]}", r[6], 400, "Ad copy")
             if not r[4].startswith("**"):
                 err(f"{where} › {r[0]}: 'Image copy' must start with the bold headline")
@@ -259,17 +326,15 @@ def main(path):
         err("No '### Test 1 · …' found under '## Creative tests'")
     tl = d.get("TL;DR overview", [])
     if not [l for l in tl if l.strip() and not l.strip().startswith("- ")]:
-        err("TL;DR overview: needs a 2–3 sentence summary before the bullets")
+        err("TL;DR overview: needs a 1–2 sentence summary before the bullets")
     tb = bullets(tl)
     for n in range(1, len(tests) + 1):
         if not any(b.startswith(f"**Test {n} · ") for b in tb):
             err(f"TL;DR overview: needs a bullet starting '**Test {n} · …:**'")
     bg = d.get("Brand guidelines for creatives", [])
-    if not [l for l in bg if l.strip() and not l.strip().startswith("- ")]:
-        err("Brand guidelines: needs a one-sentence summary before the bullets")
     labels = [re.match(r"^\*\*(.+?):\*\*", b).group(1) if re.match(r"^\*\*(.+?):\*\*", b) else b[:20] for b in bullets(bg)]
     if labels != BRAND_BULLETS:
-        err(f"Brand guidelines: exactly 5 bullets labelled {BRAND_BULLETS}, got {labels}")
+        err(f"Brand guidelines: exactly {len(BRAND_BULLETS)} visual bullets labelled {BRAND_BULLETS}, got {labels}")
     expected_t = None
     for n, (title, body) in enumerate(tests, 1):
         t = check_test(title, body, n, expected_t)

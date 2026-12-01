@@ -14,8 +14,8 @@ description: >
   olsen-angle-engine and hook-writer: existing angles or copy go INTO a test here.
 owner: som
 status: draft
-version: 1
-updated: 2026-11-24
+version: 2
+updated: 2026-12-01
 ---
 
 # Creative Brief Builder: test-first
@@ -151,14 +151,16 @@ writing the doc.
 
 ### 7. Deliver (fixed format, every time)
 1. Fill `references/brief-template.md` **exactly** as markdown in `/home/claude/brief.md`:
-   TL;DR overview → Brand guidelines for creatives → Creative tests (one `### Test N` block per
-   test), with the same headings, tables, columns and row labels for every brand and every run.
+   TL;DR overview → Creative tests (one `### Test N` block per test: one-line Hypothesis,
+   one-line Why, 5–6 Evidence rows, Creative briefs, Plan, Success, QA) → Brand guidelines
+   (visual only), with the same headings, tables, columns and row labels for every run. Keep it
+   lean: numbers and short phrases, not paragraphs.
    `examples/sample-brief.md` shows a correct fill.
 2. Run `python3 <skill folder>/scripts/check_brief.py /home/claude/brief.md`. Fix every reported
    problem and re-run until it prints `OK`. Never deliver a brief that hasn't passed.
 3. Write the doc (a Claude Doc when available; a Word file via the docx skill only if Kendall
-   asks for Word). Plant pending sections for the TL;DR overview, the Brand guidelines, and one
-   per test under "Creative tests", then fill each with its block from `brief.md` copied
+   asks for Word). Plant pending sections for the TL;DR overview, one per test under "Creative
+   tests", and the Brand guidelines, then fill each with its block from `brief.md` copied
    verbatim. No rewording, regrouping or extra sections.
 4. In chat, give one line per test: the title, the volume line, and the key evidence.
 5. **Offer, don't auto-run, the Kommerce save.** On his OK, follow § Saving to Kommerce in
@@ -177,7 +179,7 @@ value: the size of the gap the evidence shows × how cheap the test is to read.
   columns and row labels, plus the four section-8 mode tables. **Read every time, before
   writing.**
 - `scripts/check_brief.py`: enforces the template. Run it on every brief before delivering.
-- `examples/sample-brief.md`: a filled brief that passes the checker.
+- `examples/sample-brief.md`: a filled brief (Ruth+Bo, T-7) that passes the checker, including one copy legend per creative.
 - `references/test-format.md`: what to write in each numbered section, and how to save to
   Kommerce. **Read every time.**
 - `references/creative-modes.md`: the four modes, how to choose one, their `brief_kind`, and
@@ -188,6 +190,9 @@ value: the size of the gap the evidence shows × how cheap the test is to read.
   awareness (Schwartz), appeals (Caples), the three-question gate (Harry Dry), copy skeletons by
   static format, rules per mode, Meta text limits, where the copy goes and copy QA. **Read
   every time copy is written.**
+- `references/copy-library/` + `scripts/find_copy_refs.py`: principles, proven headlines and
+  whole-ad records extracted from the legendary copywriters' collections. Query it while
+  writing copy (`copywriting.md` §3); never open the source PDFs.
 - `references/creative-craft.md`: hooks, OLSEN levers as a craft lens, the module library,
   writing quality bar, and swipe modeling. Read when writing the creative.
 
@@ -208,3 +213,4 @@ current names and what changed, then carry on. As of Nov 2026: `brand_list`, `br
 | Version | Date | What changed |
 |---|---|---|
 | 1 | 2026-11-24 | First version, filed from Som's Claude skill (creative-brief-builder) |
+| 2 | 2026-12-01 | Copy library (`references/copy-library/`, `find_copy_refs.py`): principles, headlines and ads extracted from the Legendary Ads Vault (Schwab, Barton, Bencivenga, Karbo so far). One copy legend per creative with its exact model headline, verified by `check_brief.py`. Leaner brief: one-line hypothesis and why, 5–6 evidence rows, creative briefs before plan, visual-only brand guidelines at the bottom. Ruth+Bo sample brief. |
