@@ -151,14 +151,16 @@ writing the doc.
 
 ### 7. Deliver (fixed format, every time)
 1. Fill `references/brief-template.md` **exactly** as markdown in `/home/claude/brief.md`:
-   TL;DR overview → Brand guidelines for creatives → Creative tests (one `### Test N` block per
-   test), with the same headings, tables, columns and row labels for every brand and every run.
+   TL;DR overview → Creative tests (one `### Test N` block per test: one-line Hypothesis,
+   one-line Why, 5–6 Evidence rows, Creative briefs, Plan, Success, QA) → Brand guidelines
+   (visual only), with the same headings, tables, columns and row labels for every run. Keep it
+   lean: numbers and short phrases, not paragraphs.
    `examples/sample-brief.md` shows a correct fill.
 2. Run `python3 <skill folder>/scripts/check_brief.py /home/claude/brief.md`. Fix every reported
    problem and re-run until it prints `OK`. Never deliver a brief that hasn't passed.
 3. Write the doc (a Claude Doc when available; a Word file via the docx skill only if Kendall
-   asks for Word). Plant pending sections for the TL;DR overview, the Brand guidelines, and one
-   per test under "Creative tests", then fill each with its block from `brief.md` copied
+   asks for Word). Plant pending sections for the TL;DR overview, one per test under "Creative
+   tests", and the Brand guidelines, then fill each with its block from `brief.md` copied
    verbatim. No rewording, regrouping or extra sections.
 4. In chat, give one line per test: the title, the volume line, and the key evidence.
 5. **Offer, don't auto-run, the Kommerce save.** On his OK, follow § Saving to Kommerce in

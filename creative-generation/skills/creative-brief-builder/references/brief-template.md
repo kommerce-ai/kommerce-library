@@ -14,8 +14,11 @@ this file, this file wins.
    `Not available: [reason]`. Never delete it.
 4. **Every `[placeholder]` is replaced.** The only bracket allowed to stay is
    `[Exact line from video: to transcribe]`.
-5. **Order of the plan:** TL;DR overview → Brand guidelines for creatives → Creative tests, with
-   one `### Test N` block per test. Nothing else at `##` level.
+5. **Order of the plan:** TL;DR overview → Creative tests (one `### Test N` block each) → Brand
+   guidelines for creatives. Nothing else at `##` level. Inside a test: Hypothesis → Why →
+   Evidence → Creative briefs → Plan → Success → QA checklists.
+5b. **Lean by rule:** Hypothesis and Why are one line each; Evidence is 5–6 rows of metrics plus a
+   short takeaway; Shared direction is one or two sentences. The checker enforces the limits.
 6. **Test title = Kommerce nomenclature:**
    `### Test [N] · T-[next Kommerce label] · [Exact Kommerce persona] · [Exact Kommerce angle] · [What is tested]`.
    The next label is the highest `T-n` in `test_list` + 1, plus 1 more for each earlier test in
@@ -45,19 +48,9 @@ this file, this file wins.
 
 ## TL;DR overview
 
-[2–3 sentences: what we're testing across this plan, and the single most important evidence behind it.]
+[1–2 sentences: what this plan tests and the one number that makes it worth testing.]
 
-- **Test 1 · [Short title]:** [What it tests] · [Key evidence with tag, e.g. "$106 per order, 30 orders (PAT-9)"]
-
-## Brand guidelines for creatives
-
-[One sentence: the brand in a line, its voice and its look.]
-
-- **Voice:** [Tone, with 1–2 example lines from the brand]
-- **Look:** [Palette, type, surfaces, light]
-- **Product on screen:** [How the product must appear, and what to avoid]
-- **Claims:** [Safe proof to use · banned words and claims]
-- **Never:** [The hard rules from the brand's image and copy avoid-lists]
+- **Test 1 · [Short title]:** [What it tests] · [Key metric with tag, e.g. "$23 per order, 135 orders (PAT-6)"]
 
 ## Creative tests
 
@@ -67,19 +60,29 @@ this file, this file wins.
 
 #### 1. Hypothesis
 
-We believe [change] will [result] compared with [control or break-even], because [reason] ([tags]). Against it: [strongest counter-evidence, or "None found."]
+We believe [change] will [result] compared with [control or break-even].
 
 #### 2. Why
 
-[2–3 sentences: the business problem in numbers, and why current ads don't solve it. Every number carries a tag.]
+[One line: the gap or opportunity, with one number and its tag.]
 
 #### 3. Evidence
 
-| Tag | Fact | Strength |
+| Tag | Metrics | Takeaway |
 | --- | --- | --- |
-| [TAG] | [Fact with real numbers and spend] | [Strong / Likely / Leaning / Directional / Thin / Against] |
+| [TAG] | [Numbers only: spend, orders, ROAS, cost per order, CTR…] | [One short sentence: what it means for this test] |
 
-#### 4. Plan
+#### 4. Creative briefs
+
+**Shared direction:** [One or two sentences: the look all creatives share and the one rule that matters most.]
+
+| ID | Format | Ad headline · CTA | Image visual | Image copy | Lever · reference | Ad copy |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 | [Static format] | [Meta headline] ([N] chars) · [CTA button] | [Composition: subject, product's role, where the offer sits] | **[Headline]** / [Subline] / [Offer line or "—"] | [OLSEN lever] · Legend: [Copywriter] · [CL-id] [Principle name] · Model: “[Exact model headline]” ([CL-H-id]) · Applied as: [How the line uses the model] · [Reference name](https://...) | [Primary text] ([N] chars) |
+
+[Video, Trybe creators and Motion only: one detail block per creative, as below. Statics: nothing here.]
+
+#### 5. Plan
 
 | Field | Value |
 | --- | --- |
@@ -95,11 +98,11 @@ We believe [change] will [result] compared with [control or break-even], because
 | Dates | [Start] – [End] |
 | Campaign | [Existing: name / New: name] |
 | Budget type | [ABO / CBO] · `[lifetime_abo / daily_abo / lifetime_cbo]` |
-| Ad names | [The brand's pattern from its live ads, e.g. KE_T[n]_[PERSONA]_AW[n]_..._V1] |
-| Additional settings | [Audience, placements, exclusions, bid strategy, engine mode and strictness] |
+| Ad names | [The brand's pattern from its live ads] |
+| Additional settings | [Audience, placements, exclusions, bid strategy, engine mode] |
 | Stop rule | [Pause rule from test_idea_list] |
 
-#### 5. Success
+#### 6. Success
 
 | Field | Value |
 | --- | --- |
@@ -107,21 +110,11 @@ We believe [change] will [result] compared with [control or break-even], because
 | Supporting | [Secondary metrics with today's benchmarks] |
 | Bar (current best) | Break-even [X]x · about $[N] per order · current best: [ad or group] at $[N] per order ([tag]) |
 
-#### 6. Creative briefs
-
-**Shared direction:** [One paragraph: the look for every creative in this test, what's always on it and what's never allowed.]
-
-| ID | Format | Ad headline · CTA | Image visual | Image copy | Lever · reference | Ad copy |
-| --- | --- | --- | --- | --- | --- | --- |
-| A1 | [Static format] | [Meta headline] ([N] chars) · [CTA button] | [Composition: subject, product's role, where the offer sits] | **[Headline]** / [Subline] / [Offer line or "—"] | [OLSEN lever] · Legend: [Copywriter] · [CL-id] [Principle name] · Model: “[Exact model headline]” ([CL-H-id]) · Applied as: [How the line uses the model] · [Reference name](https://...) | [Primary text] ([N] chars) |
-
-[Video, Trybe creators and Motion only: one detail block per creative, as below. Statics: nothing here.]
-
 #### 7. QA checklists
 
 ##### Creative QA
 
-- [ ] Every creative follows the brand guidelines above (look, product on screen, never-list).
+- [ ] Every creative follows the brand guidelines below (palette, type, look, product on screen).
 - [ ] The product is shown accurately; no banned imagery.
 - [ ] Paired creatives differ only in the variable.
 - [ ] Every reference link is real and opens.
@@ -144,7 +137,18 @@ We believe [change] will [result] compared with [control or break-even], because
 - [ ] No live test already answers this question.
 - [ ] Ads go in **paused**.
 - [ ] **Blocker:** [Any item that must clear before production; delete this line only if there are none]
+
+## Brand guidelines for creatives
+
+- **Palette:** [Colours with hex]
+- **Type:** [Heading and body typefaces]
+- **Look:** [Surfaces, materials, light, composition]
+- **Product on screen:** [How the product must appear]
 ````
+
+Brand guidelines are visual only. Copy rules (banned words, claims, offer rules) are applied in
+Copy QA from `brand_get`, not repeated here, so an offer-led test isn't blocked by a line that
+only applies to other tests.
 
 ---
 
