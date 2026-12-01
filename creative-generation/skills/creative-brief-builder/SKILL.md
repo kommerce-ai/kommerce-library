@@ -188,6 +188,9 @@ value: the size of the gap the evidence shows × how cheap the test is to read.
   awareness (Schwartz), appeals (Caples), the three-question gate (Harry Dry), copy skeletons by
   static format, rules per mode, Meta text limits, where the copy goes and copy QA. **Read
   every time copy is written.**
+- `references/copy-library/` + `scripts/find_copy_refs.py`: principles, proven headlines and
+  whole-ad records extracted from the legendary copywriters' collections. Query it while
+  writing copy (`copywriting.md` §3); never open the source PDFs.
 - `references/creative-craft.md`: hooks, OLSEN levers as a craft lens, the module library,
   writing quality bar, and swipe modeling. Read when writing the creative.
 

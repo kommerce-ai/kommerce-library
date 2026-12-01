@@ -70,6 +70,24 @@ so on a static the on-image headline must sell the idea alone. The rest is suppo
 
 Three "no"s means rewrite. Then cut: a great sentence is a good sentence made shorter.
 
+**Copy library (look it up, don't read the PDFs).** `references/copy-library/` holds what the
+legendary copywriters' collections teach, extracted once into small JSONL files: principles
+(`CL-…`), proven headlines with why they worked (`CL-H-…`), whole-ad records (`CL-A-…`) and the
+copywriters' own rules (`CL-T-…`). For each creative, after the awareness level and the
+headline's job are fixed, pull 2–3 principles and a few model headlines:
+
+```bash
+python3 <skill folder>/scripts/find_copy_refs.py principles --slot headline --awareness problem-aware --limit 3
+python3 <skill folder>/scripts/find_copy_refs.py headlines --device negative-warning --limit 5
+python3 <skill folder>/scripts/find_copy_refs.py ads --q "free trial coupon" --limit 2
+```
+
+Use at most 3 principles per creative and cite their ids in "Lever · reference" next to the
+evidence tags. Principles are craft, not evidence: they shape *how* a line is written, while
+*what* it says still comes from VOC, L-n and PAT. Model headlines show the structure to borrow;
+never copy their wording. In Copy QA, score each headline against its cited principle's rubric
+(`--rubric`). See `references/copy-library/README.md` for the schema.
+
 **Specifics over adjectives.** Numbers only from `claimable_numbers` or the brand's approved
 claims. "$30 of gifts" beats "amazing gifts"; "3–5 hours" beats "long-lasting", but only if
 it's on file.

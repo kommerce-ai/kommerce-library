@@ -5,6 +5,7 @@ The library lives in references/copy-library/ as JSONL files:
   principles.jsonl  derived, actionable rules (cite as CL-<id>)
   headlines.jsonl   proven headlines with the reason they worked
   ads.jsonl         one record per legendary ad (structure, offer, devices)
+  teachings.jsonl   raw rules from the copywriters' own essays (cite as CL-T-...)
 
 Examples:
   find_copy_refs.py principles --slot headline --awareness problem-aware --limit 5
@@ -24,8 +25,9 @@ import sys
 from pathlib import Path
 
 LIB = Path(__file__).resolve().parent.parent / "references" / "copy-library"
-FILES = {"principles": "principles.jsonl", "headlines": "headlines.jsonl", "ads": "ads.jsonl"}
-TEXT_FIELDS = ["principle", "framework", "headline", "why", "lead", "offer", "product",
+FILES = {"principles": "principles.jsonl", "headlines": "headlines.jsonl", "ads": "ads.jsonl",
+         "teachings": "teachings.jsonl"}
+TEXT_FIELDS = ["principle", "framework", "modern_use", "rule", "section", "headline", "why", "lead", "offer", "product",
                "product_category", "body_structure", "devices", "tags", "notable_lines"]
 DROP_ON_OUTPUT = {"rubric"}  # pass --rubric to include grading criteria
 
