@@ -14,8 +14,8 @@ description: >
   olsen-angle-engine and hook-writer: existing angles or copy go INTO a test here.
 owner: som
 status: draft
-version: 1
-updated: 2026-11-24
+version: 2
+updated: 2026-12-01
 ---
 
 # Creative Brief Builder: test-first
@@ -213,3 +213,4 @@ current names and what changed, then carry on. As of Nov 2026: `brand_list`, `br
 | Version | Date | What changed |
 |---|---|---|
 | 1 | 2026-11-24 | First version, filed from Som's Claude skill (creative-brief-builder) |
+| 2 | 2026-12-01 | Copy library (`references/copy-library/`, `find_copy_refs.py`): principles, headlines and ads extracted from the Legendary Ads Vault (Schwab, Barton, Bencivenga, Karbo so far). One copy legend per creative with its exact model headline, verified by `check_brief.py`. Leaner brief: one-line hypothesis and why, 5–6 evidence rows, creative briefs before plan, visual-only brand guidelines at the bottom. Ruth+Bo sample brief. |
