@@ -52,7 +52,10 @@ missing evidence links, rubric weights that don't sum to 1, and verbatim text ov
 | Collection | Status | Principles | Headlines | Ads | Teachings |
 |---|---|---|---|---|---|
 | Victor Schwab | extracted from page images (pilot) | 25 | 100 | 6 | 127 |
-| 17 others (Ogilvy, Hopkins, Schwartz, Caples, …) | not yet | | | | |
+| Gary Bencivenga | extracted | 14 | 8 | 8 | 10 |
+| Joe Karbo | extracted | 13 | 17 | 17 | 0 |
+| Bruce Barton | extracted | 16 | 22 | 22 | 6 |
+| 14 others (Ogilvy, Hopkins, Schwartz, Caples, …) | blocked: PDFs over the connector's 10 MB limit | | | | |
 
 The older Drive payloads (`principles/<copywriter>.json`) are **not** imported: they were
 written from text that Drive could extract, which for most of these scanned PDFs was only the
