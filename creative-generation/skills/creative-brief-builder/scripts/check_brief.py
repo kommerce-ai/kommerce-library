@@ -21,10 +21,14 @@ PLAN_ROWS = ["Mode", "Product", "Persona", "Awareness", "Angle", "Variable", "Of
              "Budget", "Dates", "Campaign", "Budget type", "Ad names", "Additional settings", "Stop rule"]
 SUCCESS_ROWS = ["Primary", "Supporting", "Bar (current best)"]
 BRIEF_COLS = ["ID", "Format", "Ad headline · CTA", "Image visual", "Image copy", "Lever · reference", "Ad copy"]
+# Video, Trybe creators and Motion: there is no image, only a first second and the hook on it.
+VIDEO_BRIEF_COLS = ["ID", "Format", "Ad headline · CTA", "Hook frame", "On-screen hook", "Lever · reference", "Ad copy"]
+HOOK_WORDS = {"Video": 8, "Trybe creators": 8, "Motion": 5}
 VIDEO_COLS = ["Module", "Script", "Visual", "Text overlay"]
 VIDEO_ROWS = ["Hook 1", "Hook 2", "Hook 3", "Body", "CTA"]
-TRYBE_ROWS = ["Creator profile", "Creators · deliverables", "Hooks to film", "Talking points",
-              "Must say", "Never say", "Usage & rights", "Product shipping"]
+TRYBE_SHARED = "Shared creator brief"
+TRYBE_SHARED_ROWS = ["Creators · deliverables", "Must say", "Never say", "Usage & rights", "Product shipping"]
+TRYBE_ROWS = ["Creator profile", "Hooks to film", "Talking points"]
 MOTION_COLS = ["Frame", "Time", "On-screen text", "Motion", "Asset"]
 QA = {
     "Creative QA": [
@@ -40,6 +44,7 @@ QA = {
         "No banned words or claims.",
         "Product names exactly as in the catalogue.",
         "Character counts within limits (primary ≤400, aim ≤125; headline ≤40).",
+        "Offers and prices appear only where the brief allows them (no coupon in a talking point when Never say bans prices).",
     ],
     "Test QA": [
         "One variable; everything else held constant.",
@@ -104,6 +109,17 @@ def preamble(lines, prefix):
 
 def bullets(lines):
     return [l.strip()[2:] for l in lines if l.strip().startswith("- ")]
+
+
+def norm(text):
+    """Words only, for comparing a hook across cells: no case, markdown, quotes or punctuation."""
+    return " ".join(re.sub(r"[^\w\s]", " ", text.lower().replace("**", "")).split())
+
+
+def first_hook(cell):
+    """'1. Hook one 2. Hook two 3. …' → 'Hook one'."""
+    m = re.match(r"^\s*1\.\s*(.+?)(?:\s+2\.\s|$)", cell)
+    return m.group(1) if m else ""
 
 
 def field_table(where, lines, expected):
@@ -259,9 +275,11 @@ def check_test(title, lines, expected_n, expected_t):
         err(f"{where} › Creative briefs: '**Shared direction:**' line missing")
     elif len(sd[0]) > MAX["shared"]:
         err(f"{where} › Creative briefs: shared direction is {len(sd[0])} chars; keep it ≤{MAX['shared']}")
-    main = [t for t in tables_in(preamble(cb, "##### ")) if t[0] == BRIEF_COLS]
+    cols = VIDEO_BRIEF_COLS if mode in DETAIL else BRIEF_COLS
+    main = [t for t in tables_in(preamble(cb, "##### ")) if t[0] == cols]
+    hooks = {}
     if len(main) != 1:
-        err(f"{where} › Creative briefs: needs one table with columns {BRIEF_COLS}")
+        err(f"{where} › Creative briefs: needs one table with columns {cols}")
         ids = []
     else:
         rows = main[0][1]
@@ -274,10 +292,10 @@ def check_test(title, lines, expected_n, expected_t):
         if total is not None and len(ids) != total:
             err(f"{where} › Creative briefs: {len(ids)} rows but the volume line says {total} ads")
         for r in rows:
-            if len(r) != len(BRIEF_COLS):
-                err(f"{where} › {r[0]}: needs {len(BRIEF_COLS)} cells")
+            if len(r) != len(cols):
+                err(f"{where} › {r[0]}: needs {len(cols)} cells")
                 continue
-            for c, name in zip(r, BRIEF_COLS):
+            for c, name in zip(r, cols):
                 if not c:
                     err(f"{where} › {r[0]}: '{name}' is empty")
             chars_check(f"{where} › {r[0]}", r[2].split(" · ")[0], 40, "Meta headline")
@@ -287,24 +305,55 @@ def check_test(title, lines, expected_n, expected_t):
                 err(f"{where} › {r[0]}: 'Lever · reference' needs at least one real markdown link")
             legend_check(f"{where} › {r[0]}", r[5])
             chars_check(f"{where} › {r[0]}", r[6], 400, "Ad copy")
-            if not r[4].startswith("**"):
-                err(f"{where} › {r[0]}: 'Image copy' must start with the bold headline")
+            if mode not in DETAIL:
+                if not r[4].startswith("**"):
+                    err(f"{where} › {r[0]}: 'Image copy' must start with the bold headline")
+            else:
+                hooks[r[0]] = r[4]
+                if " / " in r[4]:
+                    err(f"{where} › {r[0]}: 'On-screen hook' is one line, not a headline / subline / offer stack")
+                n_words = len(norm(r[4]).split())
+                if n_words > HOOK_WORDS[mode]:
+                    err(f"{where} › {r[0]}: 'On-screen hook' is {n_words} words; keep it to {HOOK_WORDS[mode]} or fewer")
     details = blocks(cb, "##### ")
     if mode in DETAIL:
-        want = [f"{i} · {DETAIL[mode]}" for i in ids]
+        want = ([TRYBE_SHARED] if mode == "Trybe creators" else []) + [f"{i} · {DETAIL[mode]}" for i in ids]
         if [d[0] for d in details] != want:
             err(f"{where} › Creative briefs: {mode} needs detail blocks {want}, got {[d[0] for d in details]}")
+        seen = {}
         for name, body in details:
+            if name == TRYBE_SHARED:
+                shared = field_table(f"{where} › {name}", body, TRYBE_SHARED_ROWS)
+                m = re.search(r"(\d+)\s+videos?\b", shared.get("Creators · deliverables", ""))
+                if not m:
+                    err(f"{where} › {name}: 'Creators · deliverables' must say '[N] videos (one per ad)'")
+                elif ids and int(m.group(1)) != len(ids):
+                    err(f"{where} › {name}: {m.group(1)} videos but the table has {len(ids)} ads; one video per ad (hook takes are spares)")
+                continue
+            ad = name.split(" · ")[0]
+            hook = hooks.get(ad)
+            opening = None
             if mode == "Video":
                 tabs = [t for t in tables_in(body) if t[0] == VIDEO_COLS]
                 if len(tabs) != 1 or [r[0] for r in tabs[0][1]] != VIDEO_ROWS:
                     err(f"{where} › {name}: needs one table {VIDEO_COLS} with rows {VIDEO_ROWS}")
+                else:
+                    opening, label = (tabs[0][1][0] + ["", "", "", ""])[3], "Hook 1's text overlay"
             elif mode == "Trybe creators":
-                field_table(f"{where} › {name}", body, TRYBE_ROWS)
+                fields = field_table(f"{where} › {name}", body, TRYBE_ROWS)
+                opening, label = first_hook(fields.get("Hooks to film", "")), "the first hook to film"
             elif mode == "Motion":
                 tabs = [t for t in tables_in(body) if t[0] == MOTION_COLS]
                 if len(tabs) != 1 or len(tabs[0][1]) < 3:
                     err(f"{where} › {name}: needs one table {MOTION_COLS} with at least 3 frames")
+                else:
+                    opening, label = (tabs[0][1][0] + ["", "", ""])[2], "frame 1's on-screen text"
+            if hook is not None and opening is not None and norm(opening) != norm(hook):
+                err(f"{where} › {name}: {label} must be the row's On-screen hook, word for word ('{hook}')")
+            key = norm(" ".join(body))
+            if key and key in seen:
+                err(f"{where} › {name}: same as {seen[key]}; write each ad's block for its own angle")
+            seen.setdefault(key, name)
     elif details:
         err(f"{where} › Creative briefs: Statics have no detail blocks")
     qa(f"{where} › QA checklists", secs.get("7. QA checklists", []))

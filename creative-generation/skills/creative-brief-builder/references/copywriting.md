@@ -147,7 +147,8 @@ appeal or lever). Body order (kept from the house format): false belief → mech
 product as the easy fix → soft close. Short sentences, one idea per line, read-aloud test.
 
 **Trybe creators.** Don't hand creators a script to read. Give talking points as VOC phrases
-she can say her own way, 3 hook lines to try, and the **must-say claims verbatim**. The words
+she can say her own way, 3 hook lines to try (the first is the row's On-screen hook), and the
+**must-say claims verbatim**. Each ad gets its own hooks and points, from its own angle. The words
 she improvises still have to stay inside the approved claims, so list the banned words too.
 
 **Motion.** ≤5 words per frame, one idea per frame, readable in 1 second. The hook frame is a

@@ -89,6 +89,7 @@ Both angles win only as creator videos ($2,647 and $771 spend), so the account h
 - [x] No banned words or claims.
 - [x] Product names exactly as in the catalogue.
 - [x] Character counts within limits (primary ≤400, aim ≤125; headline ≤40).
+- [x] Offers and prices appear only where the brief allows them (no coupon in a talking point when Never say bans prices).
 
 ##### Test QA
 
