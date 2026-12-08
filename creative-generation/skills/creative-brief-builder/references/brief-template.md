@@ -76,11 +76,19 @@ We believe [change] will [result] compared with [control or break-even].
 
 **Shared direction:** [One or two sentences: the look all creatives share and the one rule that matters most.]
 
+[Statics: this table, and nothing under it.]
+
 | ID | Format | Ad headline · CTA | Image visual | Image copy | Lever · reference | Ad copy |
 | --- | --- | --- | --- | --- | --- | --- |
 | A1 | [Static format] | [Meta headline] ([N] chars) · [CTA button] | [Composition: subject, product's role, where the offer sits] | **[Headline]** / [Subline] / [Offer line or "—"] | [OLSEN lever] · Legend: [Copywriter] · [CL-id] [Principle name] · Model: “[Exact model headline]” ([CL-H-id]) · Applied as: [How the line uses the model] · [Reference name](https://...) | [Primary text] ([N] chars) |
 
-[Video, Trybe creators and Motion only: one detail block per creative, as below. Statics: nothing here.]
+[Video, Trybe creators and Motion: this table instead, then the detail blocks below it.]
+
+| ID | Format | Ad headline · CTA | Hook frame | On-screen hook | Lever · reference | Ad copy |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 | [Video format, e.g. 9:16 creator talking to camera] | [Meta headline] ([N] chars) · [CTA button] | [The first second: who or what is on screen, where, what they hold or do] | [The hook as it reads on screen: one line, 8 words or fewer] | [OLSEN lever] · Legend: … (as above) · [Reference name](https://...) | [Primary text] ([N] chars) |
+
+[Video and Motion: one detail block per creative. Trybe creators: one shared block, then one block per creative. See "Detail blocks" below.]
 
 #### 5. Plan
 
@@ -127,6 +135,7 @@ We believe [change] will [result] compared with [control or break-even].
 - [ ] No banned words or claims.
 - [ ] Product names exactly as in the catalogue.
 - [ ] Character counts within limits (primary ≤400, aim ≤125; headline ≤40).
+- [ ] Offers and prices appear only where the brief allows them (no coupon in a talking point when Never say bans prices).
 
 ##### Test QA
 
@@ -154,8 +163,11 @@ only applies to other tests.
 
 ## Detail blocks for Video, Trybe creators and Motion
 
-Put them under the creative briefs table, one per creative, in ID order. In the main table,
-"Image visual" is the hook frame and "Image copy" is the hook's on-screen text.
+Put them under the creative briefs table, in ID order. One row in the table is one finished ad,
+and its block is written for that ad: its hooks and talking points carry that row's lever and
+angle. Two ads never share a block word for word; if they would, they aren't different ads.
+The row's On-screen hook is the first hook of its block, word for word: Hook 1's text overlay
+(Video), the first hook to film (Trybe creators), frame 1's on-screen text (Motion).
 
 ### Video
 
@@ -164,29 +176,44 @@ Put them under the creative briefs table, one per creative, in ID order. In the 
 
 | Module | Script | Visual | Text overlay |
 | --- | --- | --- | --- |
-| Hook 1 | [VO] | [Shot] | [On-screen text] |
+| Hook 1 | [VO] | [Shot] | [The row's On-screen hook] |
 | Hook 2 | [VO] | [Shot] | [On-screen text] |
 | Hook 3 | [VO] | [Shot] | [On-screen text] |
 | Body | [VO, or "[original VO]"] | [Shots, product reveal] | [Overlays] |
 | CTA | [VO] | [End card] | [CTA + offer line] |
 ```
 
+Hooks 2 and 3 are alternates for the same ad: the editor tests them on one body. They are not
+extra ads.
+
 ### Trybe creators
 
+What every creator gets goes once, in the shared block. Each ad's block holds only what is its
+own: who films it, what they open with, what they say.
+
 ```markdown
-##### A1 · Creator brief
+##### Shared creator brief
 
 | Field | Value |
 | --- | --- |
-| Creator profile | [Who to cast, matched to the persona] |
-| Creators · deliverables | [N] creators × [N] videos · [length] · 9:16 · raw + 1 edit · 3 hook takes |
-| Hooks to film | 1. [Hook] 2. [Hook] 3. [Hook] |
-| Talking points | 1. [Point] 2. [Point] 3. [Point] |
+| Creators · deliverables | [N] creators · [N] videos (one per ad) · [length] · 9:16 · raw + 1 edit · 3 hook takes per video (spares, not extra ads) |
 | Must say | [Approved claims, verbatim] |
 | Never say | [Banned words and claims] |
 | Usage & rights | [Placements, duration, whitelisting yes/no] |
 | Product shipping | [What, how many, by when] |
+
+##### A1 · Creator brief
+
+| Field | Value |
+| --- | --- |
+| Creator profile | [Who films this ad, matched to the persona; "Same creator as A1" for a matched pair] |
+| Hooks to film | 1. [The row's On-screen hook, said out loud] 2. [Hook] 3. [Hook] |
+| Talking points | 1. [Point for this ad's angle] 2. [Point] 3. [Point] |
 ```
+
+The number of videos in "Creators · deliverables" is the number of rows in the table. Talking
+points stay inside Must say and Never say: an offer or price goes in a talking point only if
+Never say allows it.
 
 ### Motion
 
@@ -195,7 +222,7 @@ Put them under the creative briefs table, one per creative, in ID order. In the 
 
 | Frame | Time | On-screen text | Motion | Asset |
 | --- | --- | --- | --- | --- |
-| 1 · Hook | 0–2 s | [≤5 words] | [How it moves] | [Asset] |
+| 1 · Hook | 0–2 s | [The row's On-screen hook, ≤5 words] | [How it moves] | [Asset] |
 | 2 · Proof or offer | 2–[N] s | [≤5 words] | [How it moves] | [Asset] |
 | 3 · End card | [N]–[N] s | [CTA + offer line] | Hold | [Logo lockup] |
 ```

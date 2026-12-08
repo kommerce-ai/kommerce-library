@@ -34,8 +34,10 @@ counter-evidence as one of the rows.
 words in `copywriting.md`):
 - **Ad headline · CTA:** the Meta headline under the image with its character count, then the
   CTA button.
-- **Image visual:** the composition. **Image copy:** bold on-image headline / subline / offer
-  line.
+- **Statics: Image visual:** the composition. **Image copy:** bold on-image headline / subline /
+  offer line.
+- **Video, Trybe creators, Motion: Hook frame:** the first second on screen. **On-screen hook:**
+  the hook line over it, 8 words or fewer (Motion: 5), which also opens the ad's detail block.
 - **Lever · reference:** the OLSEN lever, then the one copy legend (copywriter, principle,
   exact model headline, how it's applied; `copywriting.md` §3), then real links. Own ads: the
   brand's Meta Ad Library search link, with the ad name. Never invent an ad-specific ID.
