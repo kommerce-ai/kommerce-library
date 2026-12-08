@@ -19,10 +19,14 @@ Recommend from evidence, in this order:
 2. **Brand rules.** If the brand bans AI people (check `rules.imageAvoid` / `videoAvoid`),
    rule out `ai_image` / `ai_video` with people, and favour real photos, real footage or creators.
 3. **Timeline.** Count days to launch. Under about 5 days → Statics, or Motion/Video from
-   existing assets. Trybe creators need casting, product shipping and filming, so only offer it
-   when there's time, and say how much time it needs.
+   existing assets. Trybe creators need casting, product shipping and filming: recommend them only
+   when there's time, and say how much time they need.
 4. **Budget.** Video and creators cost more to make, so they're worth it when the test can fund
    a real read (`test_idea_list`), or when the creative will be reused after the test.
+
+Round 1 always lists all four modes; the person picks. These rules decide which one is
+recommended and what each option's reason says, never which modes appear: a poor fit stays on
+the card with its reason ("Trybe needs about 3 weeks; launch is in 5 days").
 
 State the reason in the recommendation line, for example: "Statics (recommended): the winner,
 New UGC Reset V.1, is logged as an image (PAT); 2 days to launch."
